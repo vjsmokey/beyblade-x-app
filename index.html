@@ -111,6 +111,9 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 .sr{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.sr span{width:58px;color:var(--mut)}.sr b{width:30px;text-align:right;color:var(--ink)}
 .sb{flex:1;height:8px;background:#0d1230;transform:skewX(-14deg);overflow:hidden}.sb i{display:block;height:100%}
 .sx{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.sx b{color:var(--ink)}
+.dk .m{cursor:pointer}.dk .mt{display:flex;flex-direction:column}.dk .mt .sub{font-size:12px;color:var(--mut)}
+.dst{padding:0 0 8px 50px}.dst .stats{margin:0}
+.exp{border:0;background:none;color:var(--cy);font-size:13px;font-weight:800;cursor:pointer;padding:6px 0;display:block}
 .sn{font-size:11px;color:var(--mut);margin:4px 0 0}
 .rk{font-family:"Russo One",Rubik,sans-serif;font-style:italic;color:var(--yl);width:22px;text-align:center;flex:none}
 .pc{font-weight:800;color:var(--yl);font-size:13px;flex:none}
@@ -289,14 +292,14 @@ function renderCombos(){
 $('saveCombo').onclick=()=>{const c=curCombo();c.id=Date.now().toString(36);const key=JSON.stringify([c.sys,c.p]);if(!st.combos.some(x=>JSON.stringify([x.sys,x.p])===key))st.combos.push(c);save();renderCombos()};
 $('combos').onclick=e=>{const d=e.target.closest('[data-delc]');if(d){st.combos=st.combos.filter(c=>c.id!==d.dataset.delc);st.decks.forEach(k=>k.c=k.c.map(x=>x===d.dataset.delc?null:x));save();renderCombos();return}
  const l=e.target.closest('[data-load]');if(l){const c=st.combos.find(x=>x.id===l.dataset.load);if(c){st.sys=c.sys;for(const k in c.p)if(c.p[k])st.sel[k]=c.p[k];save();hero();scrollTo(0,0)}}};
-let ed=null,renaming=null;
+let ed=null,renaming=null;const open=new Set();
 function commitRen(inp){const d=st.decks.find(x=>x.id===inp.dataset.ren);if(d){const v=inp.value.trim();if(v)d.name=v;save()}renaming=null;renderDecks()}
 function dupWarn(ids){const cs=ids.map(i=>st.combos.find(c=>c.id===i)).filter(Boolean),w=[];
  for(const k of ['bl','lc','mb','mt','ob','ab','r','b']){const v=cs.map(c=>c.p[k]).filter(Boolean);const d=v.filter((x,i)=>v.indexOf(x)!==i);if(d.length)w.push(KL[k]+' ripetuto: '+[...new Set(d)].map(x=>pName(k,x)).join(', '))}
  return w.length?'⚠ '+w.join(' · ')+' (nel 3on3 ogni pezzo può comparire una sola volta)':''}
 function renderDecks(){
  const live=st.decks.map(d=>({...d,cs:d.c.map(i=>st.combos.find(c=>c.id===i))}));
- $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m"><span class="ic">${cIcon(c)}</span><span><b>${esc(cName(c))}</b></span></div>`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
+ $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m" data-exp="${d.id}"><span class="ic">${cIcon(c)}</span><span class="mt"><b>${esc(cName(c))}</b>${open.has(d.id)?'':`<span class="sub">${(t=>`A${t.a} D${t.d} S${t.s}`)(cStats(c))}</span>`}</span></div>${open.has(d.id)?`<div class="dst">${statsHtml(c)}</div>`:''}`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<button class="exp" data-exp="${d.id}">${open.has(d.id)?'Nascondi statistiche ▴':'Mostra statistiche ▾'}</button><p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
  $('deckEd').classList.toggle('hidden',!ed);$('newDeck').classList.toggle('hidden',!!ed);
  if(ed){$('dSlots').innerHTML=[0,1,2].map(i=>{const c=st.combos.find(x=>x.id===ed.c[i]);return `<button class="slot" data-dslot="${i}">${c?`<span class="ic">${cIcon(c)}</span><span class="t"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span>`:`<span class="ic"></span><span class="t"><b>Bey ${i+1}</b><span>Vuoto, tocca per scegliere una combo</span></span>`}<span class="chev">›</span></button>`}).join('');
   $('dWarn').textContent=st.combos.length?dupWarn(ed.c.filter(Boolean)):'Prima salva almeno tre combo nella sezione Combo.';
@@ -309,7 +312,8 @@ $('dSave').onclick=()=>{const name=ed.name.trim()||'Deck '+(st.decks.length+1);i
 $('dSlots').onclick=e=>{const b=e.target.closest('[data-dslot]');if(b)openSheet('combo',+b.dataset.dslot)};
 $('decks').addEventListener('keydown',e=>{const i=e.target.closest('[data-ren]');if(!i)return;if(e.key==='Enter')commitRen(i);if(e.key==='Escape'){renaming=null;renderDecks()}});
 $('decks').addEventListener('focusout',e=>{const i=e.target.closest('[data-ren]');if(i&&renaming)commitRen(i)});
-$('decks').onclick=e=>{const rn=e.target.closest('[data-rend]');if(rn){renaming=rn.dataset.rend;renderDecks();const i=document.querySelector('[data-ren]');if(i){i.focus();i.select()}return}
+$('decks').onclick=e=>{const ex=e.target.closest('[data-exp]');if(ex&&!e.target.closest('button.del')){const id=ex.dataset.exp;open.has(id)?open.delete(id):open.add(id);renderDecks();return}
+ const rn=e.target.closest('[data-rend]');if(rn){renaming=rn.dataset.rend;renderDecks();const i=document.querySelector('[data-ren]');if(i){i.focus();i.select()}return}
  const d=e.target.closest('[data-deld]');if(d){st.decks=st.decks.filter(x=>x.id!==d.dataset.deld);save();renderDecks();return}
  const m=e.target.closest('[data-editd]');if(m){const k=st.decks.find(x=>x.id===m.dataset.editd);ed={id:k.id,name:k.name,c:[...k.c]};$('dName').value=k.name;renderDecks();scrollTo(0,document.body.scrollHeight)}};
 function setPart(c,k){st.sel[c]=k;if(c==='bl')st.sys='bx';else if(['lc','mb','ab'].includes(c)&&st.sys==='bx')st.sys='cx';else if(['mt','ob'].includes(c))st.sys='cxe';save();hero()}

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beyblade X – Componi il tuo Bey</title>
+<meta name="claude:search" content="Web app scura per comporre un Beyblade X: scheda Combo con le caselle Blade, Ratchet e Bit da riempire scegliendo da una lista con ricerca, e scheda Catalogo con la griglia di tutti i pezzi, filtri per tipo di componente e per pezzi posseduti. Mostra nome della combo, linea, tipo e verso di rotazione.">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d1f;--s1:#141a3a;--s2:#1c2450;--bd:#26306a;--ink:#f4f6ff;--mut:#9aa3d6;--gold:#ff2d4a;--cy:#22e3ff;--yl:#ffd400;--atk:#ff2d4a;--def:#22e3ff;--sta:#3dff8f;--bal:#ffd400}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{background-image:repeating-linear-gradient(115deg,rgba(34,227,255,.035) 0 2px,transparent 2px 46px),radial-gradient(circle at 80% -10%,#26106a 0,transparent 55%);background-attachment:fixed}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:rgba(10,13,31,.92);backdrop-filter:blur(6px);border-bottom:2px solid var(--gold);padding:12px 16px;font-family:"Russo One",Rubik,sans-serif;font-size:20px;font-style:italic;letter-spacing:1px}
+.top b{color:var(--gold);text-shadow:0 0 16px rgba(255,45,74,.6)}
+main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:var(--s1);padding:8px 4px;font-family:"Russo One",Rubik,sans-serif;font-size:14px;color:var(--mut);cursor:pointer;transform:skewX(-12deg)}
+.seg button.on{background:var(--gold);color:#fff}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 30%;font-size:12px}
+#sysSeg{margin-top:4px}
+.search{width:100%;height:42px;border:2px solid var(--s2);background:#0d1230;color:var(--ink);padding:0 12px;font-size:16px;clip-path:polygon(0 0,100% 0,98% 100%,0 100%)}
+.search:focus{outline:none;border-color:var(--cy)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;margin:10px 2px}
+.tg{position:relative;width:46px;height:26px;border-radius:13px;background:#2a3266;border:0;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg.on{background:var(--gold)}.tg.on::after{transform:translateX(20px)}
+.cnt{font-size:12px;color:var(--mut);margin:0 2px 8px}
+.hidden{display:none!important}
+.burger{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;height:36px;border:0;background:var(--s1);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 9px}
+.burger span{display:block;height:3px;background:var(--ink)}
+.top{position:sticky}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(280px,82vw);background:var(--s1);border-left:3px solid var(--gold);transform:translateX(105%);transition:transform .22s;display:flex;flex-direction:column;padding:12px}
+.drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;font-family:"Russo One",Rubik,sans-serif;letter-spacing:2px;margin-bottom:14px}
+.mi{display:block;text-align:left;border:0;background:none;color:var(--ink);text-decoration:none;font-family:"Russo One",Rubik,sans-serif;font-size:18px;font-style:italic;padding:12px 10px;cursor:pointer;border-left:3px solid transparent}
+.mi:hover{background:var(--s2)}
+.mi.on{border-left-color:var(--gold);background:var(--s2)}
+.mi.ext{margin-top:auto;color:var(--cy);font-size:15px}
+.tabsx{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(10,13,31,.95);border-top:2px solid var(--s2)}
+.tabs button{flex:1;border:0;background:none;padding:10px 0 12px;font-family:"Russo One",Rubik,sans-serif;font-size:12px;letter-spacing:1px;color:var(--mut);cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button svg{width:20px;height:20px}
+.tabs button.on{color:var(--ink)}.tabs button.on::before{content:"";position:absolute;top:-2px;width:40px;height:3px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+/* combo */
+.hero{position:relative;background:linear-gradient(135deg,var(--s2),var(--s1));clip-path:polygon(0 0,100% 0,100% 90%,94% 100%,0 100%);margin-bottom:14px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 32%,rgba(255,255,255,.05) 0 3deg,transparent 3deg 12deg);pointer-events:none}
+.hero .img{position:relative;height:210px;display:flex;align-items:center;justify-content:center}
+.hero .img .ar{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#0c1030 55%,#1e2a66 56%,#0c1030 70%);box-shadow:0 0 0 3px var(--cy),0 0 30px rgba(34,227,255,.35) inset;display:flex;align-items:center;justify-content:center}
+.hero .img .stk{position:relative;width:140px;height:140px}.lay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.lay img,.lay svg{width:100%;height:100%;object-fit:contain}
+.hero .nm{position:relative;padding:4px 16px 0;text-align:center}
+.hero .nm h2{margin:0;font-family:"Russo One",Rubik,sans-serif;font-weight:400;font-size:24px;line-height:1.1;font-style:italic;text-shadow:2px 2px 0 rgba(255,45,74,.55)}
+.hero .nm p{margin:4px 0 0;font-size:12px;color:var(--mut)}
+.hero .meta{position:relative;padding:10px 16px 22px;font-size:13px;color:var(--mut);text-align:center}
+.hero .meta b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}
+.chip{font-size:11px;font-weight:800;padding:3px 10px;background:var(--cy);color:#04121a;transform:skewX(-12deg)}
+.chip.t{background:var(--yl);color:#1a1400}.chip.l{background:var(--gold);color:#fff}
+.chip .dot{display:none}
+.slotl{display:inline-block;font-family:"Russo One",Rubik,sans-serif;font-size:15px;letter-spacing:2px;margin:16px 0 8px;padding:3px 16px 3px 10px;background:var(--gold);transform:skewX(-14deg)}
+.slot{width:100%;display:flex;align-items:center;gap:12px;background:var(--s1);border:0;border-top:3px solid var(--s2);padding:10px 12px;cursor:pointer;text-align:left;clip-path:polygon(0 0,100% 0,100% 75%,97% 100%,0 100%)}
+.slot:hover{background:var(--s2)}
+.slot:disabled{opacity:.45;cursor:default}
+.slot .t{flex:1}.slot .t b{display:block;font-size:16px;font-weight:800}.slot .t span{font-size:12px;color:var(--mut)}
+.slot .chev{color:var(--cy);font-size:22px;font-weight:800}
+.ic{width:52px;height:52px;flex:none;border-radius:50%;background:radial-gradient(circle,#2a3577,#0d1230);box-shadow:0 0 0 2px var(--yl);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ic img,.ic svg{width:88%;height:88%;object-fit:contain}
+/* picker */
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);background-image:repeating-linear-gradient(115deg,rgba(34,227,255,.035) 0 2px,transparent 2px 46px);display:flex;flex-direction:column}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px}
+.sheet .hd h3{margin:0;font-family:"Russo One",Rubik,sans-serif;font-weight:400;font-size:18px;font-style:italic}.sheet .hd h3 span{color:var(--gold)}
+.x{border:0;background:var(--gold);width:32px;height:32px;cursor:pointer;font-size:16px;color:#fff;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
+.sheet .bd{padding:0 14px}
+.list{flex:1;overflow:auto;padding:4px 14px 20px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--s1);border:0;border-left:3px solid transparent;padding:8px 10px;cursor:pointer;text-align:left;width:100%}
+.row:hover{background:var(--s2)}
+.row.sel{border-left-color:var(--gold);background:var(--s2)}
+.row b{font-size:14px;font-weight:800}.row .sub{font-size:12px;color:var(--mut)}
+.row .own{margin-left:auto;font-size:10px;font-weight:800;padding:2px 8px;background:#3dff8f;color:#04140a;transform:skewX(-12deg)}
+/* catalog */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{position:relative;background:var(--s1);border-top:3px solid var(--s2);padding:8px 10px 12px;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 92%,88% 100%,0 100%)}
+.card:hover{background:var(--s2);border-top-color:var(--gold)}
+.card .pi{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#26306a,transparent 70%)}
+.card .pi img,.card .pi svg{width:88%;height:88%;object-fit:contain}
+.card b{display:block;font-size:13px;font-weight:800;margin-top:4px}
+.card .k{font-size:11px;color:var(--cy);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.card .k span{color:var(--mut);font-weight:400}
+.add{position:absolute;right:8px;bottom:10px;width:26px;height:26px;border-radius:50%;border:2px solid var(--yl);background:transparent;color:var(--yl);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.add.on{background:#3dff8f;border-color:#3dff8f;color:#04140a}
+.btn{display:block;width:100%;margin-top:14px;border:0;background:var(--gold);color:#fff;font-family:"Russo One",Rubik,sans-serif;font-size:16px;letter-spacing:1px;padding:12px;cursor:pointer;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%)}
+.btn.ghost{background:var(--s2)}.btn:disabled{opacity:.4;cursor:default}
+.brow{display:flex;gap:8px}.brow .btn{flex:1}
+.clist{display:flex;flex-direction:column;gap:6px}
+.cr{display:flex;align-items:center;gap:10px;background:var(--s1);padding:8px 10px;border-left:3px solid var(--s2)}
+.cr .t{flex:1;cursor:pointer}.cr .t b{display:block;font-weight:800}.cr .t span{font-size:12px;color:var(--mut)}
+.del{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;padding:6px}
+.del:hover{color:var(--gold)}
+.dk{background:var(--s1);border-top:3px solid var(--s2);padding:10px 12px;margin-bottom:10px;clip-path:polygon(0 0,100% 0,100% 85%,96% 100%,0 100%)}
+.ren{height:34px;font-size:16px;font-style:normal;flex:1;margin-right:6px}
+.dk h4{gap:6px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font-family:"Russo One",Rubik,sans-serif;font-weight:400;font-style:italic;font-size:17px}
+.dk .m{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13px}
+.dk .m .ic{width:40px;height:40px}
+.ed{background:var(--s1);padding:12px;margin-bottom:6px}
+.ed .slot{margin-top:8px;background:var(--s2)}
+.warn{color:var(--yl);font-size:13px;margin:8px 0 0;min-height:1em}
+.muted{color:var(--mut);font-size:13px}
+.rk{font-family:"Russo One",Rubik,sans-serif;font-style:italic;color:var(--yl);width:22px;text-align:center;flex:none}
+.pc{font-weight:800;color:var(--yl);font-size:13px;flex:none}
+.ok{font-style:normal;color:#3dff8f}
+.src{font-size:11px;color:var(--mut);text-align:center;margin-top:18px}
+</style>
+<div class="top"><span id="title">BEYBLADE <b>X</b> · COMBO</span><button class="burger" id="burger" aria-label="Apri il menù" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menù"><div class="dh">MENÙ<button class="x" id="drX" aria-label="Chiudi il menù">✕</button></div>
+<button class="mi" data-v="combo">Combo</button><button class="mi" data-v="cat">Catalogo</button><button class="mi" data-v="deck">Deck</button>
+<a class="mi ext" href="https://www.probladers.it/" target="_blank" rel="noopener">ProBladers Italia ↗</a></aside>
+<main>
+ <section id="vCombo">
+  <div class="hero" id="hero"></div>
+  <div class="seg" id="sysSeg"><button data-s="bx">BX/UX</button><button data-s="cx">CX</button><button data-s="cxe">CX Expand</button></div>
+  <div id="slots"></div>
+ <button class="btn" id="saveCombo">Salva combo</button>
+  <div class="slotl">LE MIE COMBO</div><br><div id="combos" class="clist"></div>
+  <div class="slotl">COMBO META</div><br><div class="seg" id="metaSeg"><button data-m="y">Ultimo anno</button><button data-m="m">Ultimo mese</button></div><p class="muted" id="metaInfo" style="margin:0 0 8px"></p><div id="meta" class="clist"></div>
+ </section>
+ <section id="vDeck" class="hidden">
+  <div class="slotl">I MIEI DECK</div><br><div id="decks"></div>
+  <div id="deckEd" class="hidden ed">
+   <input class="search" id="dName" placeholder="Nome del deck" aria-label="Nome del deck" maxlength="40">
+   <div id="dSlots"></div><p class="warn" id="dWarn"></p>
+   <div class="brow"><button class="btn ghost" id="dCancel">Annulla</button><button class="btn" id="dSave">Salva deck</button></div>
+  </div>
+  <button class="btn" id="newDeck">Crea deck</button>
+ </section>
+ <section id="vCat" class="hidden">
+  <div class="seg wrap" id="catSeg"><button data-c="bl" class="on">Blade</button><button data-c="r">Ratchet</button><button data-c="b">Bit</button><button data-c="lc">Lock Chip</button><button data-c="mb">Main Blade</button><button data-c="ab">Assist Blade</button><button data-c="mt">Metal Blade</button><button data-c="ob">Over Blade</button></div>
+  <input class="search" id="catQ" type="search" placeholder="Cerca una parte…" aria-label="Cerca una parte">
+  <div class="sw">Solo i miei pezzi<button class="tg" id="catMine" aria-label="Solo i miei pezzi"></button></div>
+  <div class="cnt" id="catCnt"></div>
+  <div class="grid" id="catGrid"></div>
+  <p class="src">Elenco pezzi da beybxdb.com · immagini da beyblade.fandom.com · uso personale</p>
+ </section>
+</main>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+ <div class="hd"><h3 id="shT"></h3><button class="x" id="shX" aria-label="Chiudi">✕</button></div>
+ <div class="bd"><input class="search" id="shQ" type="search" placeholder="Cerca una parte…" aria-label="Cerca una parte">
+ <div class="sw">Solo pezzi che possiedo<button class="tg" id="shMine" aria-label="Solo pezzi che possiedo"></button></div></div>
+ <div class="list" id="shList"></div>
+</div>
+<script>
+{
+const A=__ASSETS__;
+const PARTS=[["bl","Aero Pegasus","aero-pegasus","","A","BX",0],["bl","Bite Croc","bite-croc","CrocoCrunch","A","BX",0],["bl","Black Shell","black-shell","Obsidian Shell","D","BX",0],["bl","Bumblebee","bumblebee","","D","BX",0],["bl","Captain America","captain-america","","A","BX",0],["bl","Chewbacca","chewbacca","","S","BX",0],["bl","Clamp Crab","clamp-crab","CrabClamp","S","BX",0],["bl","Clock Mirage","clock-mirage","Mirage Clock","S","UX",0],["bl","Cobalt Dragoon","cobalt","Cobalt Dragoon","A","BX",0],["bl","Cobalt Drake","cobalt-drake","Cobalt Drake","A","BX",0],["bl","Crimson Garuda","crimson-garuda","Scarlet Garuda","B","BX",0],["bl","Darth Vader","darth-vader","Darth Vader","D","BX",0],["bl","Doctor Doom","doctor-doom","","D","BX",0],["bl","Draciel Shield","draciel-shield","Draciel Shield","D","BX",0],["bl","Dragoon Storm","dragoon-storm","","A","BX",0],["bl","Dran Buster","dran-buster","Buster Dran","A","UX",0],["bl","Dran Dagger","dran-dagger","Dagger Dran","A","BX",0],["bl","Dran Strike","dran-strike","Strike Dran","A","BX",0],["bl","Dran Sword","dran-sword","Sword Dran","A","BX",0],["bl","Dranzer Spiral","dranzer","Dranzer Spiral","B","BX",0],["bl","Driger Slash","driger","Driger Slash","B","BX",0],["bl","General Grievous","general-grievous","","D","BX",0],["bl","Ghost Circle","ghost-circle","Circle Ghost","S","UX",0],["bl","Gill Shark","gill-shark","SharkTorso","S","BX",0],["bl","Glare Cyclops","glare-cyclops","CyclopsEye","S","BX",0],["bl","Golem Rock","golem-rock","Rock Golem","D","UX",0],["bl","Green Goblin","green-goblin","","S","BX",0],["bl","Grogu","grogu","","D","BX",0],["bl","Gust Bat","gust-bat","BatGust","B","BX",0],["bl","Hack Viking","hack-viking","VikingHack","B","UX",0],["bl","Heavens Ring","heavens-ring","Ring Aether","D","BX",0],["bl","Hells Chain","hells-chain","Chain Incendio","B","BX",0],["bl","Hells Hammer","hells-hammer","","B","UX",0],["bl","Hells Scythe","hells-scythe","Scythe Incendio","B","BX",0],["bl","Hover Wyvern","hover-wyvern","WyvernHover","D","UX",0],["bl","Hulk","hulk","","D","BX",0],["bl","Impact Drake","impact-drake","","A","UX",0],["bl","Iron Man","iron-man","Iron Man","D","BX",0],["bl","Knife Shinobi","knife-shinobi","ShinobiKnife","D","BX",0],["bl","Knight Lance","knight-lance","","D","BX",0],["bl","Knight Mail","knight-mail","Mail Knight","D","UX",0],["bl","Knight Shield","knight-shield","Helm Knight","D","BX",0],["bl","Leon Claw","leon-claw","Claw Leon","B","BX",0],["bl","Leon Crest","leon-crest","Crest Leon","D","UX",0],["bl","Lightning L-Drago (Rapid-Hit Type)","lightning-l-drago-rapid-hit-type-","","A","BX",0],["bl","Lightning L-Drago (Upper Type)","lightning-l-drago-upper-type-","","A","BX",0],["bl","Luke Skywalker","luke-skywalker","Luke Skywalker","D","BX",0],["bl","Luster Dragoon","luster-dragoon","","A","BX",0],["bl","Megatron","megatron","Megatron","B","BX",0],["bl","Meteor Dragoon","meteor-dragoon","Meteoroid Dragoon","A","UX",0],["bl","Miles Morales","miles-morales","","S","BX",0],["bl","Mister Fantastic","mister-fantastic","","D","BX",0],["bl","Moff Gideon","moff-gideon","Moff Gideon","B","BX",0],["bl","Mummy Curse","mummy-curse","Curse Mummy","D","UX",0],["bl","Obi-Wan Kenobi","obi-wan-kenobi","","D","BX",0],["bl","Optimus Primal","optimus-primal","Optimus Primal","A","BX",0],["bl","Optimus Prime","optimus-prime","Optimus Prime","B","BX",0],["bl","Orochi Cluster","orochi-cluster","Coil Orochi","A","UX",0],["bl","Phoenix Feather","phoenix-feather","Feather Phoenix","A","BX",0],["bl","Phoenix Rudder","phoenix-rudder","Rudder Phoenix","S","UX",0],["bl","Phoenix Wing","phoenix","Soar Phoenix","A","BX",0],["bl","Red Hulk","red-hulk","","A","BX",0],["bl","Rhino Horn","rhino-horn","Horn Rhino","D","BX",0],["bl","Roar Tyranno","roar-tyranno","TyrannoRoar","A","BX",0],["bl","Rock Leone","rock-leone","","D","BX",0],["bl","Samurai Calibur","samurai-calibur","Calibur Samurai","B","BX",0],["bl","Samurai Saber","samurai-saber","Saber Samurai","A","UX",0],["bl","Savage Bear","savage-bear","BearScratch","D","BX",0],["bl","Scorpio Spear","scorpio-spear","Spear Scorpio","B","UX",0],["bl","Shark Edge","shark-edge","Keel Shark","A","BX",0],["bl","Shark Scale","shark","Scale Shark","A","UX",0],["bl","Shatter Horus","shatter-horus","HorusShatter","S","BX",0],["bl","Shelter Drake","shelter-drake","","B","BX",0],["bl","Shinobi Shadow","shinobi-shadow","","D","UX",0],["bl","Shockwave","shockwave","","S","BX",0],["bl","Sieg Superion","superion","Suppress Superion","B","BX",0],["bl","Silver Wolf","silver-wolf","Sterling Wolf","S","UX",0],["bl","Sphinx Cowl","sphinx-cowl","Cowl Sphinx","D","BX",0],["bl","Spider-Man","spider-man","Spider-Man","S","BX",0],["bl","Starscream","starscream","Starscream","S","BX",0],["bl","Steel Samurai","steel-samurai","SamuraiSteel","B","BX",0],["bl","Storm Pegasis","storm-pegasis","","A","BX",0],["bl","Storm Spriggan","storm-spriggan","","B","BX",0],["bl","Stormtrooper","stormtrooper","Snowtrooper","D","BX",0],["bl","Stun Medusa","stun-medusa","MedusaStun","S","UX",0],["bl","Tackle Goat","tackle-goat","GoatTackle","D","BX",0],["bl","Talon Ptera","talon-ptera","PteraSwing","S","BX",0],["bl","Thanos","thanos","Thanos","D","BX",0],["bl","The Mandalorian","the-mandalorian","The Mandalorian","A","BX",0],["bl","Tricera Press","tricera-press","Brace Triceratops","D","BX",0],["bl","Tricera Spiky","tricera-spiky","Ridge Triceratops","D","BX",0],["bl","Tusk Mammoth","tusk-mammoth","MammothTusk","B","BX",0],["bl","Tyranno Beat","tyranno-beat","Beat Tyranno","A","BX",0],["bl","Unicorn Sting","unicorn-sting","Sting Unicorn","B","BX",0],["bl","Venom","venom","Venom","A","BX",0],["bl","Victory Valkyrie","victory-valkyrie","","A","BX",0],["bl","Viper Tail","viper-tail","Tail Viper","S","BX",0],["bl","Weiss Tiger","weiss-tiger","Pearl Tiger","B","BX",0],["bl","Whale Wave","whale-wave","Tide Whale","B","BX",0],["bl","Wizard Arrow","wizard-arrow","Arrow Wizard","S","BX",0],["bl","Wizard Rod","wizard","Wand Wizard","S","UX",0],["bl","Wyvern Gale","wyvern-gale","Gale Wyvern","S","BX",0],["bl","Xeno Xcalibur","xeno-xcalibur","","A","BX",0],["bl","Yell Kong","yell-kong","","S","BX",0],["bl","Bullet Griffon","bullet-griffon","Rocket Griffon","B","UX",1],["bl","Cutter Shinobi","cutter-shinobi","ShinobiShuriken","B","UX",1],["bl","Glory Valkyrie","glory","Glory Valkerion","A","UX",1],["bl","Hells Nether","hells-nether","Nether Incendio","B","UX",1],["bl","Rampart Aegis","rampart-aegis","AegisRampart","D","UX",1],["bl","Seize Jaguar","seize-jaguar","","D","UX",1],["bl","Valor Bison","valor-bison","BisonBurrow","S","UX",1],["bl","Vanish Lucifer","vanish-lucifer","","D","UX",1],["r","0-60","0-60","","","CX",0],["r","0-70","0-70","","","UX",0],["r","0-80","0-80","","","UX",0],["r","1-50","1-50","","","CX",0],["r","1-60","1-60","","","UX",0],["r","1-70","1-70","","","BX",0],["r","1-80","1-80","","","UX",0],["r","2-60","2-60","","","BX",0],["r","2-70","2-70","","","UX",0],["r","2-80","2-80","","","BX",0],["r","3-60","3-60","","","BX",0],["r","3-70","3-70","","","UX",0],["r","3-80","3-80","","","BX",0],["r","3-85","3-85","","","UX",0],["r","4-50","4-50","","","UX",0],["r","4-55","4-55","","","CX",0],["r","4-60","4-60","","","BX",0],["r","4-70","4-70","","","BX",0],["r","4-80","4-80","","","BX",0],["r","5-50","5-50","","","CX",0],["r","5-60","5-60","","","BX",0],["r","5-70","5-70","","","UX",0],["r","5-80","5-80","","","BX",0],["r","6-60","6-60","","","CX",0],["r","6-70","6-70","","","BX",0],["r","6-80","6-80","","","CX",0],["r","7-55","7-55","","","UX",0],["r","7-60","7-60","","","UX",0],["r","7-70","7-70","","","UX",0],["r","7-80","7-80","","","BX",0],["r","8-70","8-70","","","CX",0],["r","8-80","8-80","","","UX",0],["r","9-60","9-60","","","BX",0],["r","9-65","9-65","","","UX",0],["r","9-70","9-70","","","UX",0],["r","9-80","9-80","","","BX",0],["r","M-65","M-65","","","CX",0],["r","M-85","M-85","","","BX",0],["b","Accel","A","","A","UX",0],["b","Ball","B","","S","BX",0],["b","Bound Spike","BS","","D","UX",0],["b","Cyclone","C","","A","BX",0],["b","Disk Ball","DB","","S","UX",0],["b","Disk Spike","DS","","D","BX",0],["b","Dot","D","","D","BX",0],["b","Elevate","E","","B","BX",0],["b","Flat","F","","A","BX",0],["b","Free Ball","FB","","S","UX",0],["b","Free Flat","FF","","A","BX",0],["b","Gear Ball","GB","","S","BX",0],["b","Gear Flat","GF","","A","BX",0],["b","Gear Needle","GN","","D","BX",0],["b","Gear Point","GP","","B","BX",0],["b","Gear Rush","GR","","A","CX",0],["b","Gear Unite","GU","","B","CX",0],["b","Glide","G","","S","UX",0],["b","Hexa","H","","B","UX",0],["b","High Needle","HN","","D","BX",0],["b","High Taper","HT","","B","BX",0],["b","Ignition","I","","A","CX",0],["b","Jolt","J","","A","UX",0],["b","Kick","K","","B","CX",0],["b","Level","L","","A","UX",0],["b","Low Cyclone","LC","","A","BX",0],["b","Low Flat","LF","","A","BX",0],["b","Low Orb","LO","","S","CX",0],["b","Low Point","LP","","B","BX",0],["b","Low Rush","LR","","A","UX",0],["b","Merge","M","","B","BX",0],["b","Metal Needle","MN","","D","UX",0],["b","Metal Orb","MO","","S","BX",0],["b","Metal Taper","MT","","B","CX",0],["b","Narrow","Nr","","S","CX",0],["b","Needle","N","","D","BX",0],["b","Orb","O","","S","BX",0],["b","Point","P","","B","BX",0],["b","Quake","Q","","A","BX",0],["b","Rubber Accel","RA","","A","UX",0],["b","Rush","R","","A","BX",0],["b","Spike","S","","D","BX",0],["b","Taper","T","","B","BX",0],["b","Trans Kick","TK","","B","CX",0],["b","Trans Point","TP","","B","BX",0],["b","Under Flat","UF","","A","UX",0],["b","Under Needle","UN","","D","UX",0],["b","Unite","U","","B","BX",0],["b","Vortex","V","","A","CX",0],["b","Wall Ball","WB","","S","CX",0],["b","Wall Wedge","WW","","D","CX",0],["b","Wedge","W","","D","CX",0],["b","Yielding","Y","","S","CX",0],["b","Zap","Z","","B","UX",0],["rb","Operate","Op","","B","CX",0],["rb","Turbo","Tr","","A","CX",0]];
+const TY={A:'Attacco',D:'Difesa',S:'Stamina',B:'Balance'};
+const LEFT=new Set(['cobalt','dragoon-storm','meteor-dragoon','lightning-l-drago-rapid-hit-type-','lightning-l-drago-upper-type-']);
+const BLADES=PARTS.filter(p=>p[0]==='bl').map(p=>({id:p[2],n:p[1],al:p[3],type:TY[p[4]]||'',line:p[5]||'',integ:p[6],spin:LEFT.has(p[2])?'L':''}));
+BLADES.sort((x,y)=>x.n.localeCompare(y.n));
+const RB=new Set(PARTS.filter(p=>p[0]==='rb').map(p=>p[2]));
+const RNAME={};PARTS.filter(p=>p[0]==='rb').forEach(p=>RNAME[p[2]]=p[1]);
+const RATCHETS=PARTS.filter(p=>p[0]==='r'||p[0]==='rb').map(p=>p[2]);
+const BITN={},BITT={};PARTS.filter(p=>p[0]==='b').forEach(p=>{BITN[p[2]]=p[1];BITT[p[2]]=TY[p[4]]||''});
+const CXRAW=[["lc","Bahamut","bahamut","",""],["lc","Brachio","brachio","",""],["lc","Cerberus","cerberus","",""],["lc","Croco","croco","",""],["lc","Drake","drake","",""],["lc","Dran","dran","",""],["lc","Emperor","emperor","",""],["lc","Enlil","enlil","",""],["lc","Eva","eva","",""],["lc","Fox","fox","",""],["lc","Hells","hells","Incendio",""],["lc","Hornet","hornet","",""],["lc","Kid","kid","",""],["lc","Knight","knight","",""],["lc","Kraken","kraken","",""],["lc","Leon","leon","",""],["lc","Pegasus","pegasus","",""],["lc","Perseus","perseus","",""],["lc","Phoenix","phoenix","",""],["lc","Ragna","ragna","",""],["lc","Rhino","rhino","",""],["lc","Sol","sol","",""],["lc","Stag","stag","Bucks",""],["lc","Tiga","tiga","",""],["lc","Unicorn","unicorn","",""],["lc","Valkyrie","valkyrie","Valkerion",""],["lc","Whale","whale","",""],["lc","Wizard","wizard","",""],["lc","Wolf","wolf","",""],["mb","Antler","antler","","S"],["mb","Arc","arc","","S"],["mb","Blast","blast","","A"],["mb","Brave","brave","Courage","A"],["mb","Brush","brush","","A"],["mb","Dark","dark","","D"],["mb","Eclipse","eclipse","","B"],["mb","Fang","fang","","A"],["mb","Flame","flame","","S"],["mb","Flare","flare","","D"],["mb","Fort","fort","","B"],["mb","Hunt","hunt","","S"],["mb","Might","might","","B"],["mb","Reaper","reaper","","B"],["mb","Volt","volt","","A"],["mb","Wriggle","wriggle","","S"],["ab","Assault","assault","","A"],["ab","Bumper","bumper","","D"],["ab","Charge","charge","","D"],["ab","Dual","dual","","B"],["ab","Erase","erase","","S"],["ab","Free","free","","S"],["ab","Gravity","gravity","","A"],["ab","Heavy","heavy","","B"],["ab","Jaggy","jaggy","","A"],["ab","Knuckle","knuckle","","A"],["ab","Massive","massive","","B"],["ab","Odd","odd","","B"],["ab","Quell","quell","","D"],["ab","Round","round","","S"],["ab","Slash","slash","","A"],["ab","Turn","turn","","B"],["ab","Vertical","vertical","","D"],["ab","Wheel","wheel","","S"],["ab","Zillion","zillion","","D"],["mt","Blitz","blitz","","A"],["mt","Delta","delta","","B"],["mt","Force","force","",""],["mt","Fortress","fortress","Armor","D"],["mt","Hurricane","hurricane","","B"],["mt","Rage","rage","","S"],["mt","Tread","tread","",""],["mt","Whip","whip","","S"],["ob","Break","break","","A"],["ob","Flow","flow","","S"],["ob","Guard","guard","","D"],["ob","I","i","","B"],["ob","Outer","outer","","S"],["ob","Peak","peak","","B"],["ob","Tough","tough","","D"],["ob","Weight","weight","","B"]];
+const KL={bl:'Blade',lc:'Lock Chip',mb:'Main Blade',mt:'Metal Blade',ob:'Over Blade',ab:'Assist Blade',r:'Ratchet',b:'Bit'};
+const SYS={bx:['bl','r','b'],cx:['lc','mb','ab','r','b'],cxe:['lc','ob','mt','ab','r','b']};
+const SYSN={bx:'BX/UX',cx:'CX',cxe:'CX Expand'};
+const CXD={lc:[],mb:[],mt:[],ob:[],ab:[]};CXRAW.forEach(p=>CXD[p[0]].push({k:p[2],n:p[1],al:p[3],type:TY[p[4]]||''}));
+const BITS=Object.keys(BITN).sort((a,b)=>BITN[a].localeCompare(BITN[b]));
+const TCOL={Attacco:'var(--atk)',Difesa:'var(--def)',Stamina:'var(--sta)',Balance:'var(--bal)'};
+let st={combos:[],decks:[],sys:'bx',sel:{bl:'shark',lc:'unicorn',mb:'brave',mt:'delta',ob:'peak',ab:'odd',r:'4-50',b:'UF'},view:'combo',cat:'bl',catMine:false,shMine:true,
+ own:{bl:['shark','superion','cobalt','phoenix','driger'],lc:['unicorn'],mb:[],mt:['delta'],ob:['peak'],ab:['odd'],r:['9-60','2-60','4-80','0-70','3-60','4-50'],b:['GF','C','P','LP','GU','UF']}};
+try{const s=JSON.parse(localStorage.getItem('beyx2')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+// migrate older saves
+if(!st.sel)st.sel={};
+const DEF={bl:'shark',lc:'unicorn',mb:'brave',mt:'delta',ob:'peak',ab:'odd',r:'4-50',b:'UF'};
+for(const k in DEF)if(!st.sel[k])st.sel[k]=DEF[k];
+if(st.bl){if(st.bl==='unicorn'){st.sys='cxe'}else st.sel.bl=st.bl;delete st.bl}
+if(st.r){st.sel.r=st.r==='TR'?'Tr':st.r;delete st.r}if(st.b){st.sel.b=st.b;delete st.b}
+for(const k of ['lc','mb','mt','ob','ab'])if(!Array.isArray(st.own[k]))st.own[k]=[];
+if(st.own.bl.includes('unicorn')){st.own.bl=st.own.bl.filter(x=>x!=='unicorn');['lc:unicorn','mt:delta','ob:peak','ab:odd'].forEach(x=>{const[k,v]=x.split(':');if(!st.own[k].includes(v))st.own[k].push(v)})}
+if(!Array.isArray(st.combos))st.combos=[];if(!Array.isArray(st.decks))st.decks=[];
+const SEED=[['phoenix','9-60','GF'],['cobalt','2-60','C'],['driger','4-80','P'],['superion','0-70','LP'],['unicorn','3-60','GU'],['shark','4-50','UF'],['unicorn','9-60','P']].map(([bl,r,b],i)=>({id:'s'+i,bl,r,b}));
+if(st.seedV!==1){const old=new Set(st.combos.map(c=>c.id));st.combos=SEED;st.decks.forEach(d=>d.c=d.c.map(x=>old.has(x)?null:x));st.seedV=1}
+st.combos=st.combos.map(c=>c.p?c:(c.bl==='unicorn'?{id:c.id,sys:'cxe',p:{lc:'unicorn',ob:'peak',mt:'delta',ab:'odd',r:c.r,b:c.b}}:{id:c.id,sys:'bx',p:{bl:c.bl,r:c.r,b:c.b}}));
+if(!SYS[st.sys])st.sys='bx';
+if(!BLADES.some(x=>x.id===st.sel.bl))st.sel.bl='shark';if(!RATCHETS.includes(st.sel.r))st.sel.r='4-50';if(!BITN[st.sel.b])st.sel.b='UF';
+const save=()=>{try{localStorage.setItem('beyx2',JSON.stringify(st))}catch(e){}};save();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const owns=(c,k)=>(st.own[c]||[]).includes(k);
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function emblem(n){const h=hue(n),ini=n.replace(/\(.*\)/,'').split(/\s+/).map(x=>x[0]).join('').slice(0,2);return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="hsl(${h} 25% 20%)" stroke="hsl(${h} 70% 55%)" stroke-width="3"/><text x="50" y="58" text-anchor="middle" font-family="Arial" font-weight="700" font-size="24" fill="#fff">${esc(ini)}</text></svg>`}
+const img=(u,alt,fb)=>u?`<img src="${u}" alt="${esc(alt)}" loading="lazy">`:fb;
+const bladeOf=id=>BLADES.find(x=>x.id===id)||BLADES[0];
+const cxOf=(k,id)=>CXD[k].find(x=>x.k===id)||CXD[k][0];
+const rName=r=>RNAME[r]||r;
+const rSub=r=>RB.has(r)?'ratchet e bit in un pezzo solo':`${r[0]==='M'?'ratchet speciale':r[0]+' punte'} · altezza ${(r.split('-')[1]/10).toFixed(1).replace('.',',')} mm`;
+function pImg(k,id){if(k==='bl'){const b=bladeOf(id);return img((A.SBL||{})[b.id],b.n,emblem(b.n))}if(k==='r')return img((A.SR||{})[id],id,emblem(id));if(k==='b')return img((A.SB||{})[id],BITN[id],emblem(id));const p=cxOf(k,id);return img((A.CX||{})[k+':'+p.k],p.n,emblem(p.n))}
+function pName(k,id){return k==='bl'?bladeOf(id).n:k==='r'?rName(id):k==='b'?BITN[id]:cxOf(k,id).n}
+function pType(k,id){return k==='bl'?bladeOf(id).type:k==='b'?BITT[id]:k==='r'?'':cxOf(k,id).type}
+function items(c){
+ if(c==='bl')return BLADES.map(b=>({k:b.id,n:b.n,s:(b.al&&b.al!==b.n?b.al+' · ':'')+b.line+(b.type?' · '+b.type:'')+(b.integ?' · ratchet integrato':''),t:b.type,i:pImg('bl',b.id),q:(b.n+' '+(b.al||'')).toLowerCase()}));
+ if(c==='r')return RATCHETS.map(r=>({k:r,n:rName(r),s:rSub(r),i:pImg('r',r),q:(r+' '+rName(r)).toLowerCase()}));
+ if(c==='b')return BITS.map(k=>({k,n:BITN[k],s:k+(BITT[k]?' · '+BITT[k]:''),t:BITT[k],i:pImg('b',k),q:(BITN[k]+' '+k).toLowerCase()}));
+ return CXD[c].map(p=>({k:p.k,n:p.n,s:KL[c]+(['ab','ob'].includes(c)?' · sigla '+p.n[0]:'')+(p.al?' · '+p.al:'')+(p.type?' · '+p.type:''),t:p.type,i:pImg(c,p.k),q:(p.n+' '+(p.al||'')).toLowerCase()}));
+}
+// combo helpers
+function flags(sys,p){const b=sys==='bx'?bladeOf(p.bl):null;const integ=!!(b&&b.integ);const rb=!integ&&RB.has(p.r||'');return{integ,rb}}
+function cName(c){const p=c.p,{integ,rb}=flags(c.sys,p);const tail=(integ?'':p.r)+(rb||!p.b?'':p.b);
+ if(c.sys==='bx')return bladeOf(p.bl).n+' '+tail;
+ if(c.sys==='cx')return cxOf('lc',p.lc).n+cxOf('mb',p.mb).n+' '+cxOf('ab',p.ab).n[0]+tail;
+ return cxOf('lc',p.lc).n+cxOf('mt',p.mt).n+' '+cxOf('ob',p.ob).n[0]+cxOf('ab',p.ab).n[0]+tail}
+function cSub(c){return SYSN[c.sys]+' · '+SYS[c.sys].filter(k=>c.p[k]&&!['r','b'].includes(k)||k==='r').map(k=>k==='r'?(flags(c.sys,c.p).integ?'ratchet integrato':rName(c.p.r)):pName(k,c.p[k])).join(' · ')}
+function cIcon(c){return c.sys==='bx'?pImg('bl',c.p.bl):pImg('lc',c.p.lc)}
+function curCombo(){const p={};SYS[st.sys].forEach(k=>p[k]=st.sel[k]);const f=flags(st.sys,p);if(f.integ)p.r='';if(f.rb)p.b='';return{sys:st.sys,p}}
+function stack(c){const p=c.p;if(c.sys==='bx')return `<div class="lay">${pImg('bl',p.bl)}</div>`;
+ const L=c.sys==='cx'?[['ab',.92],['mb',1],['lc',.42]]:[['ab',.92],['mt',1],['ob',.86],['lc',.42]];
+ return L.map(([k,s])=>`<div class="lay" style="transform:scale(${s})">${pImg(k,p[k])}</div>`).join('')}
+function hero(){
+ const c=curCombo(),p=c.p,{integ,rb}=flags(c.sys,p);
+ const main=c.sys==='bx'?['bl',p.bl]:c.sys==='cx'?['mb',p.mb]:['mt',p.mt];
+ const b=c.sys==='bx'?bladeOf(p.bl):null,left=b&&b.spin==='L';
+ const line=c.sys==='bx'?b.line:'CX',type=pType(...main);
+ const al=b&&b.al&&b.al!==b.n?b.al:'';
+ const rows=SYS[c.sys].map(k=>{if(k==='r')return `<b>Ratchet</b> ${integ?'integrato nel blade':esc(rName(p.r))+' · '+rSub(p.r)}`;if(k==='b')return `<b>Bit</b> ${rb?'integrato nel ratchet':esc(BITN[p.b])+' ('+p.b+')'+(BITT[p.b]?' · '+BITT[p.b]:'')}`;if(k==='bl')return '';return `<b>${KL[k]}</b> ${esc(pName(k,p[k]))}${pType(k,p[k])?' · '+pType(k,p[k]):''}`}).filter(Boolean).join('<br>');
+ $('hero').innerHTML=`<div class="img"><div class="ar"><div class="stk">${stack(c)}</div></div></div><div class="nm"><h2>${esc(cName(c))}</h2>${al?`<p>Conosciuto anche come: ${esc(al)}</p>`:''}</div>
+ <div class="meta"><div class="chips"><span class="chip">${line}</span>${type?`<span class="chip t">${type}</span>`:''}<span class="chip${left?' l':''}">Rotazione ${left?'sinistra':'destra'}</span></div>${rows}</div>`;
+ document.querySelectorAll('#sysSeg button').forEach(x=>x.classList.toggle('on',x.dataset.s===st.sys));
+ $('slots').innerHTML=SYS[st.sys].map(k=>{const id=st.sel[k];
+  if(k==='r'&&integ)return `<div class="slotl">RATCHET</div><br><button class="slot" disabled><span class="ic"></span><span class="t"><b>Integrato nel blade</b><span>questo blade non usa un ratchet</span></span></button>`;
+  if(k==='b'&&rb)return `<div class="slotl">BIT</div><br><button class="slot" disabled><span class="ic"></span><span class="t"><b>Integrato nel ratchet</b><span>${esc(rName(p.r))} fa da ratchet e da bit</span></span></button>`;
+  const sub=k==='r'?rSub(id):k==='b'?id+(BITT[id]?' · '+BITT[id]:''):k==='bl'?(bladeOf(id).line+(pType(k,id)?' · '+pType(k,id):'')):(['ab','ob'].includes(k)?'sigla '+pName(k,id)[0]:KL[k])+(pType(k,id)?' · '+pType(k,id):'');
+  return `<div class="slotl">${KL[k].toUpperCase()}</div><br><button class="slot" data-slot="${k}"><span class="ic">${pImg(k,id)}</span><span class="t"><b>${esc(pName(k,id))}</b><span>${esc(sub)}</span></span><span class="chev">›</span></button>`}).join('');
+}
+const cur=c=>st.sel[c];
+let shC=null,shSlot=0;
+function openSheet(c,slot){shC=c;shSlot=slot||0;$('shQ').value='';$('shT').innerHTML=c==='combo'?'Scegli una combo':`Scegli una parte <span>· ${KL[c].toLowerCase()}</span>`;$('shMine').parentElement.classList.toggle('hidden',c==='combo');$('sheet').classList.remove('hidden');renderSheet();$('shQ').focus()}
+function closeSheet(){$('sheet').classList.add('hidden');shC=null}
+function renderSheet(){
+ $('shMine').classList.toggle('on',st.shMine);
+ const q=$('shQ').value.trim().toLowerCase();
+ if(shC==='combo'){const L=st.combos.filter(c=>!q||cName(c).toLowerCase().includes(q));$('shList').innerHTML=L.length?L.map(c=>`<button class="row${ed&&ed.c[shSlot]===c.id?' sel':''}" data-pick="${c.id}"><span class="ic">${cIcon(c)}</span><span><b>${esc(cName(c))}</b><br><span class="sub">${esc(cSub(c))}</span></span></button>`).join(''):'<p class="cnt">Nessuna combo salvata.</p>';return}
+ const L=items(shC).filter(x=>(!st.shMine||owns(shC,x.k))&&(!q||x.q.includes(q)));
+ $('shList').innerHTML=L.length?L.map(x=>`<button class="row${x.k===cur(shC)?' sel':''}" data-pick="${esc(x.k)}"><span class="ic">${x.i}</span><span><b>${esc(x.n)}</b><br><span class="sub">${x.t?`<span class="dot" style="background:${TCOL[x.t]}"></span>`:''}${esc(x.s)}</span></span>${owns(shC,x.k)?'<span class="own">Posseduto</span>':''}</button>`).join(''):`<p class="cnt">Nessuna parte trovata.${st.shMine?' Spegni "Solo pezzi che possiedo" per vederle tutte.':''}</p>`;
+}
+function renderCat(){
+ document.querySelectorAll('#catSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cat));
+ $('catMine').classList.toggle('on',st.catMine);
+ const q=$('catQ').value.trim().toLowerCase();
+ const L=items(st.cat).filter(x=>(!st.catMine||owns(st.cat,x.k))&&(!q||x.q.includes(q)));
+ $('catCnt').textContent=`${L.length} parti`;
+ $('catGrid').innerHTML=L.map(x=>`<div class="card" data-use="${esc(x.k)}" role="button" tabindex="0" aria-label="Usa ${esc(x.n)} nella combo"><div class="pi">${x.i}</div>${x.t?`<span class="dot" style="background:${TCOL[x.t]}"></span>`:''}<b>${esc(x.n)}</b><div class="k">${KL[st.cat]}<span>${['r','b'].includes(st.cat)?' · '+esc(x.k):''}</span></div><button class="add${owns(st.cat,x.k)?' on':''}" data-own="${esc(x.k)}" aria-label="${owns(st.cat,x.k)?'Togli dai miei pezzi':'Aggiungi ai miei pezzi'}">${owns(st.cat,x.k)?'✓':'+'}</button></div>`).join('');
+}
+function setView(v){st.view=v;['combo','cat','deck'].forEach(x=>$({combo:'vCombo',cat:'vCat',deck:'vDeck'}[x]).classList.toggle('hidden',x!==v));$('title').innerHTML='BEYBLADE <b>X</b> · '+{combo:'COMBO',cat:'CATALOGO',deck:'DECK'}[v];document.querySelectorAll('.mi[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='cat')renderCat();else if(v==='deck')renderDecks();else{hero();renderCombos();renderMeta()}save();closeDrawer();scrollTo(0,0)}
+function openDrawer(){$('drawer').classList.add('open');$('scrim').classList.remove('hidden');$('burger').setAttribute('aria-expanded','true')}
+function closeDrawer(){$('drawer').classList.remove('open');$('scrim').classList.add('hidden');$('burger').setAttribute('aria-expanded','false')}
+$('burger').onclick=openDrawer;$('drX').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+$('drawer').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
+const METAD={m:{lbl:'Ultimo mese',tot:73,rows:[['wizard','1-60','H',12,16],['shark','3-60','Nr',7,9.6],['aero-pegasus','1-50','R',3,4.1],['cobalt','9-60','E',3,4.1],['shark','3-60','LR',3,4.1],['superion','9-60','H',3,4.1],['aero-pegasus','1-60','R',2,2.7],['meteor-dragoon','9-60','E',2,2.7],['shark','3-60','R',2,2.7],['silver-wolf','9-60','FB',2,2.7],['wizard','1-60','FB',2,2.7]]},
+ y:{lbl:'Ultimo anno',tot:1677,rows:[['wizard','1-60','H',294,18],['shark','1-70','LR',70,4.2],['shark','3-60','LR',55,3.3],['shark','3-60','R',44,2.6],['hover-wyvern','9-60','K',41,2.4],['cobalt','9-60','E',35,2.1],['silver-wolf','9-60','FB',32,1.9],['aero-pegasus','7-60','R',23,1.4],['cobalt','5-60','E',21,1.3],['shark','3-60','Nr',21,1.3],['wizard','1-60','FB',20,1.2],['meteor-dragoon','7-60','L',15,.89],['phoenix','9-60','R',15,.89],['wizard','1-60','LR',15,.89],['aero-pegasus','1-60','R',14,.83],['meteor-dragoon','9-60','E',13,.78],['shark','7-60','R',13,.78],['wizard','1-60','LO',13,.78],['shark','1-70','R',12,.72],['aero-pegasus','1-70','LR',11,.66],['shark','1-60','R',11,.66],['shark','3-60','FB',11,.66],['aero-pegasus','1-70','K',10,.6],['aero-pegasus','7-60','LR',10,.6],['hover-wyvern','9-60','R',10,.6],['hover-wyvern','9-60','J',10,.6],['shark','3-60','L',10,.6],['shark','1-50','LR',10,.6],['wizard','9-60','B',10,.6],['wizard','9-60','FB',10,.6]]}};
+function renderMeta(){const M=METADATA();document.querySelectorAll('#metaSeg button').forEach(x=>x.classList.toggle('on',x.dataset.m===(st.metaP||'y')));
+ $('metaInfo').textContent=`Combo più presenti nei top cut dei tornei (${M.lbl.toLowerCase()}, ${M.tot} piazzamenti). Fonte: metabeys.com, dati al 12/12/2026. Tocca per caricarla.`;
+ $('meta').innerHTML=M.rows.map(([bl,r,b,n,pc],i)=>{const c={sys:'bx',p:{bl,r,b}};const miss=[['bl',bl],['r',r],['b',b]].filter(([k,v])=>v&&!owns(k,v)).map(([k,v])=>pName(k,v));
+ return `<div class="cr"><span class="rk">${i+1}</span><span class="ic">${pImg('bl',bl)}</span><span class="t" data-meta="${i}"><b>${esc(cName(c))}</b><span>${n} piazzamenti · ${miss.length?'Ti mancano: '+esc(miss.join(', ')):'<em class="ok">Hai tutti i pezzi</em>'}</span></span><span class="pc">${String(pc).replace('.',',')}%</span></div>`}).join('')}
+const METADATA=()=>METAD[st.metaP||'y'];
+$('meta').onclick=e=>{const t=e.target.closest('[data-meta]');if(!t)return;const [bl,r,b]=METADATA().rows[+t.dataset.meta];st.sys='bx';st.sel.bl=bl;if(r)st.sel.r=r;st.sel.b=b;save();hero();scrollTo(0,0)};
+$('metaSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(b){st.metaP=b.dataset.m;save();renderMeta()}};
+function renderCombos(){
+ $('combos').innerHTML=st.combos.length?st.combos.map(c=>`<div class="cr"><span class="ic">${cIcon(c)}</span><span class="t" data-load="${c.id}"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span><button class="del" data-delc="${c.id}" aria-label="Elimina combo">✕</button></div>`).join(''):'<p class="muted">Nessuna combo salvata. Componi un Bey e tocca "Salva combo".</p>';
+}
+$('saveCombo').onclick=()=>{const c=curCombo();c.id=Date.now().toString(36);const key=JSON.stringify([c.sys,c.p]);if(!st.combos.some(x=>JSON.stringify([x.sys,x.p])===key))st.combos.push(c);save();renderCombos()};
+$('combos').onclick=e=>{const d=e.target.closest('[data-delc]');if(d){st.combos=st.combos.filter(c=>c.id!==d.dataset.delc);st.decks.forEach(k=>k.c=k.c.map(x=>x===d.dataset.delc?null:x));save();renderCombos();return}
+ const l=e.target.closest('[data-load]');if(l){const c=st.combos.find(x=>x.id===l.dataset.load);if(c){st.sys=c.sys;for(const k in c.p)if(c.p[k])st.sel[k]=c.p[k];save();hero();scrollTo(0,0)}}};
+let ed=null,renaming=null;
+function commitRen(inp){const d=st.decks.find(x=>x.id===inp.dataset.ren);if(d){const v=inp.value.trim();if(v)d.name=v;save()}renaming=null;renderDecks()}
+function dupWarn(ids){const cs=ids.map(i=>st.combos.find(c=>c.id===i)).filter(Boolean),w=[];
+ for(const k of ['bl','lc','mb','mt','ob','ab','r','b']){const v=cs.map(c=>c.p[k]).filter(Boolean);const d=v.filter((x,i)=>v.indexOf(x)!==i);if(d.length)w.push(KL[k]+' ripetuto: '+[...new Set(d)].map(x=>pName(k,x)).join(', '))}
+ return w.length?'⚠ '+w.join(' · ')+' (nel 3on3 ogni pezzo può comparire una sola volta)':''}
+function renderDecks(){
+ const live=st.decks.map(d=>({...d,cs:d.c.map(i=>st.combos.find(c=>c.id===i))}));
+ $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m"><span class="ic">${cIcon(c)}</span><span><b>${esc(cName(c))}</b></span></div>`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
+ $('deckEd').classList.toggle('hidden',!ed);$('newDeck').classList.toggle('hidden',!!ed);
+ if(ed){$('dSlots').innerHTML=[0,1,2].map(i=>{const c=st.combos.find(x=>x.id===ed.c[i]);return `<button class="slot" data-dslot="${i}">${c?`<span class="ic">${cIcon(c)}</span><span class="t"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span>`:`<span class="ic"></span><span class="t"><b>Bey ${i+1}</b><span>Vuoto, tocca per scegliere una combo</span></span>`}<span class="chev">›</span></button>`}).join('');
+  $('dWarn').textContent=st.combos.length?dupWarn(ed.c.filter(Boolean)):'Prima salva almeno tre combo nella sezione Combo.';
+  $('dSave').disabled=ed.c.filter(Boolean).length<3}
+}
+$('newDeck').onclick=()=>{ed={id:null,name:'',c:[null,null,null]};$('dName').value='';renderDecks()};
+$('dCancel').onclick=()=>{ed=null;renderDecks()};
+$('dName').oninput=e=>{if(ed)ed.name=e.target.value};
+$('dSave').onclick=()=>{const name=ed.name.trim()||'Deck '+(st.decks.length+1);if(ed.id){const d=st.decks.find(x=>x.id===ed.id);d.name=name;d.c=ed.c}else st.decks.push({id:Date.now().toString(36),name,c:ed.c});ed=null;save();renderDecks()};
+$('dSlots').onclick=e=>{const b=e.target.closest('[data-dslot]');if(b)openSheet('combo',+b.dataset.dslot)};
+$('decks').addEventListener('keydown',e=>{const i=e.target.closest('[data-ren]');if(!i)return;if(e.key==='Enter')commitRen(i);if(e.key==='Escape'){renaming=null;renderDecks()}});
+$('decks').addEventListener('focusout',e=>{const i=e.target.closest('[data-ren]');if(i&&renaming)commitRen(i)});
+$('decks').onclick=e=>{const rn=e.target.closest('[data-rend]');if(rn){renaming=rn.dataset.rend;renderDecks();const i=document.querySelector('[data-ren]');if(i){i.focus();i.select()}return}
+ const d=e.target.closest('[data-deld]');if(d){st.decks=st.decks.filter(x=>x.id!==d.dataset.deld);save();renderDecks();return}
+ const m=e.target.closest('[data-editd]');if(m){const k=st.decks.find(x=>x.id===m.dataset.editd);ed={id:k.id,name:k.name,c:[...k.c]};$('dName').value=k.name;renderDecks();scrollTo(0,document.body.scrollHeight)}};
+function setPart(c,k){st.sel[c]=k;if(c==='bl')st.sys='bx';else if(['lc','mb','ab'].includes(c)&&st.sys==='bx')st.sys='cx';else if(['mt','ob'].includes(c))st.sys='cxe';save();hero()}
+$('slots').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)openSheet(b.dataset.slot)};
+$('sysSeg').onclick=e=>{const b=e.target.closest('[data-s]');if(b){st.sys=b.dataset.s;save();hero()}};
+$('shX').onclick=closeSheet;$('shQ').oninput=renderSheet;
+$('shMine').onclick=()=>{st.shMine=!st.shMine;save();renderSheet()};
+$('shList').onclick=e=>{const t=e.target.closest('[data-pick]');if(!t)return;if(shC==='combo'){ed.c[shSlot]=t.dataset.pick;closeSheet();renderDecks()}else{setPart(shC,t.dataset.pick);closeSheet()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(shC)closeSheet();else closeDrawer()}});
+$('catSeg').onclick=e=>{const b=e.target.closest('button');if(b){st.cat=b.dataset.c;save();renderCat()}};
+$('catQ').oninput=renderCat;
+$('catMine').onclick=()=>{st.catMine=!st.catMine;save();renderCat()};
+$('catGrid').onclick=e=>{const o=e.target.closest('[data-own]');if(o){const a=st.own[st.cat],k=o.dataset.own,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);save();renderCat();return}
+ const c=e.target.closest('[data-use]');if(c){setPart(st.cat,c.dataset.use);setView('combo')}};
+$('catGrid').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.use){e.preventDefault();setPart(st.cat,e.target.dataset.use);setView('combo')}};
+setView(['cat','deck'].includes(st.view)?st.view:'combo');
+}
+</script></body></html>

@@ -194,6 +194,14 @@ if(!Array.isArray(st.combos))st.combos=[];if(!Array.isArray(st.decks))st.decks=[
 // le combo di esempio restano solo per chi le aveva già (nessun seed per i nuovi utenti)
 st.combos=st.combos.map(c=>c.p?c:(c.bl==='unicorn'?{id:c.id,sys:'cxe',p:{lc:'unicorn',ob:'peak',mt:'delta',ab:'odd',r:c.r,b:c.b}}:{id:c.id,sys:'bx',p:{bl:c.bl,r:c.r,b:c.b}}));
 if(!SYS[st.sys])st.sys='bx';
+// link personale: #mie-combo aggiunge le combo e i pezzi di Smokey senza toccare quelli già salvati
+if(location.hash==='#mie-combo'){
+ const MIE=[['bx',{bl:'phoenix',r:'9-60',b:'GF'}],['bx',{bl:'cobalt',r:'2-60',b:'C'}],['bx',{bl:'driger',r:'4-80',b:'P'}],['bx',{bl:'superion',r:'0-70',b:'LP'}],['cxe',{lc:'unicorn',ob:'peak',mt:'delta',ab:'odd',r:'3-60',b:'GU'}],['bx',{bl:'shark',r:'4-50',b:'UF'}],['cxe',{lc:'unicorn',ob:'peak',mt:'delta',ab:'odd',r:'9-60',b:'P'}]];
+ MIE.forEach(([sys,p],i)=>{const k=JSON.stringify([sys,p]);if(!st.combos.some(x=>JSON.stringify([x.sys,x.p])===k))st.combos.push({id:'m'+i+Date.now().toString(36),sys,p})});
+ const OWN={bl:['shark','superion','cobalt','phoenix','driger'],lc:['unicorn'],mt:['delta'],ob:['peak'],ab:['odd'],r:['9-60','2-60','4-80','0-70','3-60','4-50'],b:['GF','C','P','LP','GU','UF']};
+ for(const k in OWN)OWN[k].forEach(v=>{if(!st.own[k].includes(v))st.own[k].push(v)});
+ st.shMine=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
 if(!BLADES.some(x=>x.id===st.sel.bl))st.sel.bl='shark';if(!RATCHETS.includes(st.sel.r))st.sel.r='4-50';if(!BITN[st.sel.b])st.sel.b='UF';
 const save=()=>{try{localStorage.setItem('beyx2',JSON.stringify(st))}catch(e){}};save();
 const $=id=>document.getElementById(id);

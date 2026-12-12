@@ -107,6 +107,8 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 .ed .slot{margin-top:8px;background:var(--s2)}
 .warn{color:var(--yl);font-size:13px;margin:8px 0 0;min-height:1em}
 .muted{color:var(--mut);font-size:13px}
+.acct{margin-top:auto;padding:10px 4px}.acct .btn{font-size:14px;padding:10px}.acct .muted{font-size:12px;margin:8px 0 0}
+.mi.ext{margin-top:6px!important}
 .stats{max-width:340px;margin:4px auto 10px;text-align:left}
 .sr{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.sr span{width:58px;color:var(--mut)}.sr b{width:30px;text-align:right;color:var(--ink)}
 .sb{flex:1;height:8px;background:#0d1230;transform:skewX(-14deg);overflow:hidden}.sb i{display:block;height:100%}
@@ -126,6 +128,7 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 <div class="scrim hidden" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Menù"><div class="dh">MENÙ<button class="x" id="drX" aria-label="Chiudi il menù">✕</button></div>
 <button class="mi" data-v="combo">Combo</button><button class="mi" data-v="cat">Catalogo</button><button class="mi" data-v="deck">Deck</button>
+<div class="acct" id="acct"><button class="btn" id="loginBtn">Accedi con Google</button><p class="muted" id="acctMsg">Accedi per ritrovare combo, deck e pezzi su tutti i tuoi dispositivi.</p></div>
 <a class="mi ext" href="https://www.probladers.it/" target="_blank" rel="noopener">ProBladers Italia ↗</a></aside>
 <main>
  <section id="vCombo">
@@ -205,7 +208,7 @@ if(location.hash==='#mie-combo'){
  st.shMine=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
 if(!BLADES.some(x=>x.id===st.sel.bl))st.sel.bl='shark';if(!RATCHETS.includes(st.sel.r))st.sel.r='4-50';if(!BITN[st.sel.b])st.sel.b='UF';
-const save=()=>{try{localStorage.setItem('beyx2',JSON.stringify(st))}catch(e){}};save();
+const save=()=>{try{localStorage.setItem('beyx2',JSON.stringify(st))}catch(e){}if(window.BXsync)window.BXsync(st)};save();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owns=(c,k)=>(st.own[c]||[]).includes(k);
@@ -340,5 +343,41 @@ $('catGrid').onclick=e=>{const o=e.target.closest('[data-own]');if(o){const a=st
  const c=e.target.closest('[data-use]');if(c){setPart(st.cat,c.dataset.use);setView('combo')}};
 $('catGrid').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.use){e.preventDefault();setPart(st.cat,e.target.dataset.use);setView('combo')}};
 setView(['cat','deck'].includes(st.view)?st.view:'combo');
+// ponte per la sincronizzazione con l'account Google (script firebase sotto)
+const ckey=c=>JSON.stringify([c.sys,c.p]);
+window.BX={
+ data:()=>({combos:st.combos,decks:st.decks,own:st.own}),
+ merge:(r)=>{if(!r)return;const keys=new Set(st.combos.map(ckey)),ids=new Map(st.combos.map(c=>[ckey(c),c.id]));
+  (r.combos||[]).forEach(c=>{if(!keys.has(ckey(c))){st.combos.push(c);keys.add(ckey(c));ids.set(ckey(c),c.id)}});
+  const dids=new Set(st.decks.map(d=>d.id));(r.decks||[]).forEach(d=>{if(!dids.has(d.id))st.decks.push(d)});
+  for(const k in (r.own||{})){st.own[k]=st.own[k]||[];r.own[k].forEach(v=>{if(!st.own[k].includes(v))st.own[k].push(v)})}},
+ replace:(r)=>{if(!r)return;st.combos=r.combos||[];st.decks=r.decks||[];for(const k in st.own)st.own[k]=(r.own||{})[k]||[]},
+ refresh:()=>{try{localStorage.setItem('beyx2',JSON.stringify(st))}catch(e){}setView(st.view);closeDrawer()}
+};
 }
+</script>
+<script type="module">
+// Login Google + salvataggio su Firestore (funziona sul sito pubblico; dentro Claude resta disattivato)
+const cfg={apiKey:"AIzaSyAcTvxDEDs1R0zYKmK9tPxu_1gYSGLVs3c",authDomain:"beyblade-x-app-f6edf.firebaseapp.com",projectId:"beyblade-x-app-f6edf",storageBucket:"beyblade-x-app-f6edf.firebasestorage.app",messagingSenderId:"587971061508",appId:"1:587971061508:web:8b4dcc62c4cbae4c8bd251"};
+const btn=document.getElementById('loginBtn'),msg=document.getElementById('acctMsg');
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+try{
+ const [{initializeApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+ const app=initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
+ let user=null,unsub=null,applying=false,timer=null,last='';
+ const push=()=>{if(!user||applying)return;clearTimeout(timer);timer=setTimeout(async()=>{const data=JSON.stringify(window.BX.data());if(data===last)return;last=data;
+   try{await F.setDoc(F.doc(db,'users',user.uid),{data,updated:F.serverTimestamp()});msg.textContent='Connesso come '+user.email+' · sincronizzato'}catch(e){msg.textContent='Errore di salvataggio: '+e.code}},700)};
+ window.BXsync=push;
+ btn.onclick=async()=>{if(user){await A.signOut(auth);return}
+  const prov=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,prov)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await A.signInWithRedirect(auth,prov);else msg.textContent='Accesso non riuscito: '+e.code}};
+ A.onAuthStateChanged(auth,async u=>{user=u;if(unsub){unsub();unsub=null}
+  if(!u){btn.textContent='Accedi con Google';msg.textContent='Accedi per ritrovare combo, deck e pezzi su tutti i tuoi dispositivi.';return}
+  btn.textContent='Esci';msg.textContent='Connesso come '+u.email+' · sincronizzazione…';
+  const ref=F.doc(db,'users',u.uid);let first=true;
+  unsub=F.onSnapshot(ref,snap=>{const r=snap.exists()?JSON.parse(snap.data().data||'{}'):null;
+   applying=true;if(first){window.BX.merge(r)}else if(r&&snap.data().data!==last){window.BX.replace(r)}applying=false;
+   if(snap.exists())last=first?'':snap.data().data;first=false;window.BX.refresh();push();msg.textContent='Connesso come '+u.email+' · sincronizzato'},
+   e=>{msg.textContent='Errore di lettura: '+e.code});
+ });
+}catch(e){btn.disabled=true;msg.textContent='Il login funziona solo sul sito vjsmokey.github.io/beyblade-x-app.'}
 </script></body></html>

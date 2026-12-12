@@ -114,6 +114,8 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 .dk .m{cursor:pointer}.dk .mt{display:flex;flex-direction:column}.dk .mt .sub{font-size:12px;color:var(--mut)}
 .dst{padding:0 0 8px 50px}.dst .stats{margin:0}
 .exp{border:0;background:none;color:var(--cy);font-size:13px;font-weight:800;cursor:pointer;padding:6px 0;display:block}
+.warnbox{font-size:12px;color:#1a1400;background:var(--yl);padding:6px 8px;margin:8px 0 0;transform:skewX(-4deg)}.warnbox b{color:#1a1400!important}
+.sb.inc{background:repeating-linear-gradient(90deg,#0d1230 0 6px,#1a2150 6px 12px)}
 .sn{font-size:11px;color:var(--mut);margin:4px 0 0}
 .rk{font-family:"Russo One",Rubik,sans-serif;font-style:italic;color:var(--yl);width:22px;text-align:center;flex:none}
 .pc{font-weight:800;color:var(--yl);font-size:13px;flex:none}
@@ -229,22 +231,22 @@ function cName(c){const p=c.p,{integ,rb}=flags(c.sys,p);const tail=(integ?'':p.r
  if(c.sys==='bx')return bladeOf(p.bl).n+' '+tail;
  if(c.sys==='cx')return cxOf('lc',p.lc).n+cxOf('mb',p.mb).n+' '+cxOf('ab',p.ab).n[0]+tail;
  return cxOf('lc',p.lc).n+cxOf('mt',p.mt).n+' '+cxOf('ob',p.ob).n[0]+cxOf('ab',p.ab).n[0]+tail}
-function cSub(c){const t=cStats(c);return SYSN[c.sys]+` · A${t.a} D${t.d} S${t.s} · `+SYS[c.sys].filter(k=>c.p[k]&&!['r','b'].includes(k)||k==='r').map(k=>k==='r'?(flags(c.sys,c.p).integ?'ratchet integrato':rName(c.p.r)):pName(k,c.p[k])).join(' · ')}
+function cSub(c){const t=cStats(c),pl=t.miss.length?'+':'';return SYSN[c.sys]+` · A${t.a}${pl} D${t.d}${pl} S${t.s}${pl}${pl?' ⚠ incomplete':''} · `+SYS[c.sys].filter(k=>c.p[k]&&!['r','b'].includes(k)||k==='r').map(k=>k==='r'?(flags(c.sys,c.p).integ?'ratchet integrato':rName(c.p.r)):pName(k,c.p[k])).join(' · ')}
 function cIcon(c){return c.sys==='bx'?pImg('bl',c.p.bl):pImg('lc',c.p.lc)}
 function curCombo(){const p={};SYS[st.sys].forEach(k=>p[k]=st.sel[k]);const f=flags(st.sys,p);if(f.integ)p.r='';if(f.rb)p.b='';return{sys:st.sys,p}}
 function stack(c){const p=c.p;if(c.sys==='bx')return `<div class="lay">${pImg('bl',p.bl)}</div>`;
  const L=c.sys==='cx'?[['ab',.92],['mb',1],['lc',.42]]:[['ab',.92],['mt',1],['ob',.86],['lc',.42]];
  return L.map(([k,s])=>`<div class="lay" style="transform:scale(${s})">${pImg(k,p[k])}</div>`).join('')}
-function cStats(c){const p=c.p,{integ,rb}=flags(c.sys,p);let a=0,d=0,sv=0,w=0,dash=null,burst=null,miss=[];
+function cStats(c){const p=c.p,{integ,rb}=flags(c.sys,p);let a=0,d=0,sv=0,w=0,dash=null,burst=null,miss=[],missW=[];
  for(const k of SYS[c.sys]){const id=p[k];if(!id||(k==='r'&&integ)||(k==='b'&&rb))continue;const x=STATS[k+':'+id];
-  if(!x){miss.push(pName(k,id));continue}
-  if(x[0]==null&&k!=='lc')miss.push(pName(k,id));a+=x[0]||0;d+=x[1]||0;sv+=x[2]||0;if(x[5]!=null)w+=x[5];else miss.push(pName(k,id)+' (peso)');
+  if(!x){miss.push(pName(k,id));missW.push(pName(k,id));continue}
+  if(x[0]==null&&k!=='lc')miss.push(pName(k,id));a+=x[0]||0;d+=x[1]||0;sv+=x[2]||0;if(x[5]!=null)w+=x[5];else missW.push(pName(k,id));
   if(k==='b'||(k==='r'&&rb)){dash=x[3];burst=x[4]}}
- return{a:Math.round(a),d:Math.round(d),s:Math.round(sv),dash,burst,w:Math.round(w*10)/10,miss:[...new Set(miss)]}}
-function statsHtml(c){const t=cStats(c),bar=(l,v,col)=>`<div class="sr"><span>${l}</span><div class="sb"><i style="width:${Math.min(100,v/150*100)}%;background:${col}"></i></div><b>${v}</b></div>`;
+ return{a:Math.round(a),d:Math.round(d),s:Math.round(sv),dash,burst,w:Math.round(w*10)/10,miss:[...new Set(miss)],missW:[...new Set(missW)]}}
+function statsHtml(c){const t=cStats(c),inc=t.miss.length>0,bar=(l,v,col)=>`<div class="sr"><span>${l}</span><div class="sb${inc?' inc':''}"><i style="width:${Math.min(100,v/150*100)}%;background:${col}"></i></div><b>${v}${inc?'+':''}</b></div>`;
  return `<div class="stats">${bar('Attacco',t.a,'var(--atk)')}${bar('Difesa',t.d,'var(--def)')}${bar('Stamina',t.s,'var(--sta)')}
- <div class="sx"><span>Dash <b>${t.dash??'–'}</b></span><span>Resist. burst <b>${t.burst??'–'}</b></span><span>Peso <b>${t.w?String(t.w).replace('.',',')+' g':'–'}</b></span></div>
- ${t.miss.length?`<p class="sn">Dati mancanti sul wiki per: ${esc(t.miss.join(', '))}</p>`:''}</div>`}
+ <div class="sx"><span>Dash <b>${t.dash??'–'}</b></span><span>Resist. burst <b>${t.burst??'–'}</b></span><span>Peso <b>${t.w?String(t.w).replace('.',',')+(t.missW.length?'+':'')+' g':'–'}</b></span></div>
+ ${inc?`<p class="warnbox">⚠ Statistiche incomplete: il wiki non ha i valori di <b>${esc(t.miss.join(', '))}</b>. Attacco, difesa e stamina reali sono più alti di quelli mostrati.</p>`:''}${t.missW.length?`<p class="sn">Peso senza ${esc(t.missW.join(', '))}: quello reale è più alto.</p>`:''}</div>`}
 function hero(){
  const c=curCombo(),p=c.p,{integ,rb}=flags(c.sys,p);
  const main=c.sys==='bx'?['bl',p.bl]:c.sys==='cx'?['mb',p.mb]:['mt',p.mt];
@@ -307,7 +309,7 @@ function dupWarn(ids){const cs=ids.map(i=>st.combos.find(c=>c.id===i)).filter(Bo
  return w.length?'⚠ '+w.join(' · ')+' (nel 3on3 ogni pezzo può comparire una sola volta)':''}
 function renderDecks(){
  const live=st.decks.map(d=>({...d,cs:d.c.map(i=>st.combos.find(c=>c.id===i))}));
- $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m" data-exp="${d.id}"><span class="ic">${cIcon(c)}</span><span class="mt"><b>${esc(cName(c))}</b>${open.has(d.id)?'':`<span class="sub">${(t=>`A${t.a} D${t.d} S${t.s}`)(cStats(c))}</span>`}</span></div>${open.has(d.id)?`<div class="dst">${statsHtml(c)}</div>`:''}`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<button class="exp" data-exp="${d.id}">${open.has(d.id)?'Nascondi statistiche ▴':'Mostra statistiche ▾'}</button><p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
+ $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m" data-exp="${d.id}"><span class="ic">${cIcon(c)}</span><span class="mt"><b>${esc(cName(c))}</b>${open.has(d.id)?'':`<span class="sub">${(t=>{const pl=t.miss.length?'+':'';return `A${t.a}${pl} D${t.d}${pl} S${t.s}${pl}${pl?' ⚠ incomplete':''}`})(cStats(c))}</span>`}</span></div>${open.has(d.id)?`<div class="dst">${statsHtml(c)}</div>`:''}`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<button class="exp" data-exp="${d.id}">${open.has(d.id)?'Nascondi statistiche ▴':'Mostra statistiche ▾'}</button><p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
  $('deckEd').classList.toggle('hidden',!ed);$('newDeck').classList.toggle('hidden',!!ed);
  if(ed){$('dSlots').innerHTML=[0,1,2].map(i=>{const c=st.combos.find(x=>x.id===ed.c[i]);return `<button class="slot" data-dslot="${i}">${c?`<span class="ic">${cIcon(c)}</span><span class="t"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span>`:`<span class="ic"></span><span class="t"><b>Bey ${i+1}</b><span>Vuoto, tocca per scegliere una combo</span></span>`}<span class="chev">›</span></button>`}).join('');
   $('dWarn').textContent=st.combos.length?dupWarn(ed.c.filter(Boolean)):'Prima salva almeno tre combo nella sezione Combo.';

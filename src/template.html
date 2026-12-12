@@ -170,8 +170,8 @@ const SYSN={bx:'BX/UX',cx:'CX',cxe:'CX Expand'};
 const CXD={lc:[],mb:[],mt:[],ob:[],ab:[]};CXRAW.forEach(p=>CXD[p[0]].push({k:p[2],n:p[1],al:p[3],type:TY[p[4]]||''}));
 const BITS=Object.keys(BITN).sort((a,b)=>BITN[a].localeCompare(BITN[b]));
 const TCOL={Attacco:'var(--atk)',Difesa:'var(--def)',Stamina:'var(--sta)',Balance:'var(--bal)'};
-let st={combos:[],decks:[],sys:'bx',sel:{bl:'shark',lc:'unicorn',mb:'brave',mt:'delta',ob:'peak',ab:'odd',r:'4-50',b:'UF'},view:'combo',cat:'bl',catMine:false,shMine:true,
- own:{bl:['shark','superion','cobalt','phoenix','driger'],lc:['unicorn'],mb:[],mt:['delta'],ob:['peak'],ab:['odd'],r:['9-60','2-60','4-80','0-70','3-60','4-50'],b:['GF','C','P','LP','GU','UF']}};
+let st={combos:[],decks:[],sys:'bx',sel:{bl:'shark',lc:'unicorn',mb:'brave',mt:'delta',ob:'peak',ab:'odd',r:'4-50',b:'UF'},view:'combo',cat:'bl',catMine:false,shMine:false,
+ own:{bl:[],lc:[],mb:[],mt:[],ob:[],ab:[],r:[],b:[]}};
 try{const s=JSON.parse(localStorage.getItem('beyx2')||'null');if(s)st=Object.assign(st,s)}catch(e){}
 // migrate older saves
 if(!st.sel)st.sel={};
@@ -182,8 +182,7 @@ if(st.r){st.sel.r=st.r==='TR'?'Tr':st.r;delete st.r}if(st.b){st.sel.b=st.b;delet
 for(const k of ['lc','mb','mt','ob','ab'])if(!Array.isArray(st.own[k]))st.own[k]=[];
 if(st.own.bl.includes('unicorn')){st.own.bl=st.own.bl.filter(x=>x!=='unicorn');['lc:unicorn','mt:delta','ob:peak','ab:odd'].forEach(x=>{const[k,v]=x.split(':');if(!st.own[k].includes(v))st.own[k].push(v)})}
 if(!Array.isArray(st.combos))st.combos=[];if(!Array.isArray(st.decks))st.decks=[];
-const SEED=[['phoenix','9-60','GF'],['cobalt','2-60','C'],['driger','4-80','P'],['superion','0-70','LP'],['unicorn','3-60','GU'],['shark','4-50','UF'],['unicorn','9-60','P']].map(([bl,r,b],i)=>({id:'s'+i,bl,r,b}));
-if(st.seedV!==1){const old=new Set(st.combos.map(c=>c.id));st.combos=SEED;st.decks.forEach(d=>d.c=d.c.map(x=>old.has(x)?null:x));st.seedV=1}
+// le combo di esempio restano solo per chi le aveva già (nessun seed per i nuovi utenti)
 st.combos=st.combos.map(c=>c.p?c:(c.bl==='unicorn'?{id:c.id,sys:'cxe',p:{lc:'unicorn',ob:'peak',mt:'delta',ab:'odd',r:c.r,b:c.b}}:{id:c.id,sys:'bx',p:{bl:c.bl,r:c.r,b:c.b}}));
 if(!SYS[st.sys])st.sys='bx';
 if(!BLADES.some(x=>x.id===st.sel.bl))st.sel.bl='shark';if(!RATCHETS.includes(st.sel.r))st.sel.r='4-50';if(!BITN[st.sel.b])st.sel.b='UF';

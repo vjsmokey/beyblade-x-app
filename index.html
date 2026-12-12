@@ -107,6 +107,7 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 .ed .slot{margin-top:8px;background:var(--s2)}
 .warn{color:var(--yl);font-size:13px;margin:8px 0 0;min-height:1em}
 .muted{color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;z-index:30;transform:translate(-50%,140%);background:var(--yl);color:#1a1400;font-weight:800;font-size:14px;padding:10px 14px;max-width:90vw;transition:transform .25s;pointer-events:none}.toast.show{transform:translate(-50%,0)}
 .acct{margin-top:auto;padding:10px 4px}.acct .btn{font-size:14px;padding:10px}.acct .muted{font-size:12px;margin:8px 0 0}
 .mi.ext{margin-top:6px!important}
 .stats{max-width:340px;margin:4px auto 10px;text-align:left}
@@ -126,9 +127,10 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 </style>
 <div class="top"><span id="title">BEYBLADE <b>X</b> · COMBO</span><button class="burger" id="burger" aria-label="Apri il menù" aria-expanded="false"><span></span><span></span><span></span></button></div>
 <div class="scrim hidden" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <aside class="drawer" id="drawer" aria-label="Menù"><div class="dh">MENÙ<button class="x" id="drX" aria-label="Chiudi il menù">✕</button></div>
 <button class="mi" data-v="combo">Combo</button><button class="mi" data-v="cat">Catalogo</button><button class="mi" data-v="deck">Deck</button>
-<div class="acct" id="acct"><button class="btn" id="loginBtn">Accedi con Google</button><p class="muted" id="acctMsg">Accedi per ritrovare combo, deck e pezzi su tutti i tuoi dispositivi.</p></div>
+<div class="acct" id="acct"><button class="btn" id="loginBtn">Accedi con Google</button><p class="muted" id="acctMsg">Accedi per salvare combo, deck e pezzi e ritrovarli su tutti i tuoi dispositivi.</p></div>
 <a class="mi ext" href="https://www.probladers.it/" target="_blank" rel="noopener">ProBladers Italia ↗</a></aside>
 <main>
  <section id="vCombo">
@@ -302,7 +304,8 @@ $('metaSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(b){st.metaP=b.d
 function renderCombos(){
  $('combos').innerHTML=st.combos.length?st.combos.map(c=>`<div class="cr"><span class="ic">${cIcon(c)}</span><span class="t" data-load="${c.id}"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span><button class="del" data-delc="${c.id}" aria-label="Elimina combo">✕</button></div>`).join(''):'<p class="muted">Nessuna combo salvata. Componi un Bey e tocca "Salva combo".</p>';
 }
-$('saveCombo').onclick=()=>{const c=curCombo();c.id=Date.now().toString(36);const key=JSON.stringify([c.sys,c.p]);if(!st.combos.some(x=>JSON.stringify([x.sys,x.p])===key))st.combos.push(c);save();renderCombos()};
+function needLogin(){if(window.BXuser)return false;const t=$('toast');t.textContent='Accedi con Google per salvare combo, deck e pezzi posseduti.';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3500);openDrawer();return true}
+$('saveCombo').onclick=()=>{if(needLogin())return;const c=curCombo();c.id=Date.now().toString(36);const key=JSON.stringify([c.sys,c.p]);if(!st.combos.some(x=>JSON.stringify([x.sys,x.p])===key))st.combos.push(c);save();renderCombos()};
 $('combos').onclick=e=>{const d=e.target.closest('[data-delc]');if(d){st.combos=st.combos.filter(c=>c.id!==d.dataset.delc);st.decks.forEach(k=>k.c=k.c.map(x=>x===d.dataset.delc?null:x));save();renderCombos();return}
  const l=e.target.closest('[data-load]');if(l){const c=st.combos.find(x=>x.id===l.dataset.load);if(c){st.sys=c.sys;for(const k in c.p)if(c.p[k])st.sel[k]=c.p[k];save();hero();scrollTo(0,0)}}};
 let ed=null,renaming=null;const open=new Set();
@@ -318,10 +321,10 @@ function renderDecks(){
   $('dWarn').textContent=st.combos.length?dupWarn(ed.c.filter(Boolean)):'Prima salva almeno tre combo nella sezione Combo.';
   $('dSave').disabled=ed.c.filter(Boolean).length<3}
 }
-$('newDeck').onclick=()=>{ed={id:null,name:'',c:[null,null,null]};$('dName').value='';renderDecks()};
+$('newDeck').onclick=()=>{if(needLogin())return;ed={id:null,name:'',c:[null,null,null]};$('dName').value='';renderDecks()};
 $('dCancel').onclick=()=>{ed=null;renderDecks()};
 $('dName').oninput=e=>{if(ed)ed.name=e.target.value};
-$('dSave').onclick=()=>{const name=ed.name.trim()||'Deck '+(st.decks.length+1);if(ed.id){const d=st.decks.find(x=>x.id===ed.id);d.name=name;d.c=ed.c}else st.decks.push({id:Date.now().toString(36),name,c:ed.c});ed=null;save();renderDecks()};
+$('dSave').onclick=()=>{if(needLogin())return;const name=ed.name.trim()||'Deck '+(st.decks.length+1);if(ed.id){const d=st.decks.find(x=>x.id===ed.id);d.name=name;d.c=ed.c}else st.decks.push({id:Date.now().toString(36),name,c:ed.c});ed=null;save();renderDecks()};
 $('dSlots').onclick=e=>{const b=e.target.closest('[data-dslot]');if(b)openSheet('combo',+b.dataset.dslot)};
 $('decks').addEventListener('keydown',e=>{const i=e.target.closest('[data-ren]');if(!i)return;if(e.key==='Enter')commitRen(i);if(e.key==='Escape'){renaming=null;renderDecks()}});
 $('decks').addEventListener('focusout',e=>{const i=e.target.closest('[data-ren]');if(i&&renaming)commitRen(i)});
@@ -339,7 +342,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(shC)closeSheet()
 $('catSeg').onclick=e=>{const b=e.target.closest('button');if(b){st.cat=b.dataset.c;save();renderCat()}};
 $('catQ').oninput=renderCat;
 $('catMine').onclick=()=>{st.catMine=!st.catMine;save();renderCat()};
-$('catGrid').onclick=e=>{const o=e.target.closest('[data-own]');if(o){const a=st.own[st.cat],k=o.dataset.own,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);save();renderCat();return}
+$('catGrid').onclick=e=>{const o=e.target.closest('[data-own]');if(o){if(needLogin())return;const a=st.own[st.cat],k=o.dataset.own,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);save();renderCat();return}
  const c=e.target.closest('[data-use]');if(c){setPart(st.cat,c.dataset.use);setView('combo')}};
 $('catGrid').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.use){e.preventDefault();setPart(st.cat,e.target.dataset.use);setView('combo')}};
 setView(['cat','deck'].includes(st.view)?st.view:'combo');
@@ -370,8 +373,8 @@ try{
  window.BXsync=push;
  btn.onclick=async()=>{if(user){await A.signOut(auth);return}
   const prov=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,prov)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await A.signInWithRedirect(auth,prov);else msg.textContent='Accesso non riuscito: '+e.code}};
- A.onAuthStateChanged(auth,async u=>{user=u;if(unsub){unsub();unsub=null}
-  if(!u){btn.textContent='Accedi con Google';msg.textContent='Accedi per ritrovare combo, deck e pezzi su tutti i tuoi dispositivi.';return}
+ A.onAuthStateChanged(auth,async u=>{user=u;window.BXuser=u||null;if(unsub){unsub();unsub=null}
+  if(!u){btn.textContent='Accedi con Google';msg.textContent='Accedi per salvare combo, deck e pezzi e ritrovarli su tutti i tuoi dispositivi.';return}
   btn.textContent='Esci';msg.textContent='Connesso come '+u.email+' · sincronizzazione…';
   const ref=F.doc(db,'users',u.uid);let first=true;
   unsub=F.onSnapshot(ref,snap=>{const r=snap.exists()?JSON.parse(snap.data().data||'{}'):null;

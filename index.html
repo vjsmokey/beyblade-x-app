@@ -107,6 +107,8 @@ main{padding:12px 12px 40px;max-width:1000px;margin:0 auto}
 .ed .slot{margin-top:8px;background:var(--s2)}
 .warn{color:var(--yl);font-size:13px;margin:8px 0 0;min-height:1em}
 .muted{color:var(--mut);font-size:13px}
+.tt{display:inline-block;font-style:normal;font-size:10px;font-weight:800;color:#0a0d1f;padding:1px 7px;margin-left:4px;vertical-align:2px;transform:skewX(-12deg)}
+.card .ty{font-size:11px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:20px;z-index:30;transform:translate(-50%,140%);background:var(--yl);color:#1a1400;font-weight:800;font-size:14px;padding:10px 14px;max-width:90vw;transition:transform .25s;pointer-events:none}.toast.show{transform:translate(-50%,0)}
 .acct{margin-top:auto;padding:10px 4px}.acct .btn{font-size:14px;padding:10px}.acct .muted{font-size:12px;margin:8px 0 0}
 .mi.ext{margin-top:6px!important}
@@ -237,6 +239,8 @@ function cName(c){const p=c.p,{integ,rb}=flags(c.sys,p);const tail=(integ?'':p.r
  if(c.sys==='cx')return cxOf('lc',p.lc).n+cxOf('mb',p.mb).n+' '+cxOf('ab',p.ab).n[0]+tail;
  return cxOf('lc',p.lc).n+cxOf('mt',p.mt).n+' '+cxOf('ob',p.ob).n[0]+cxOf('ab',p.ab).n[0]+tail}
 function cSub(c){const t=cStats(c),pl=t.miss.length?'+':'';return SYSN[c.sys]+` · A${t.a}${pl} D${t.d}${pl} S${t.s}${pl}${pl?' ⚠ incomplete':''} · `+SYS[c.sys].filter(k=>c.p[k]&&!['r','b'].includes(k)||k==='r').map(k=>k==='r'?(flags(c.sys,c.p).integ?'ratchet integrato':rName(c.p.r)):pName(k,c.p[k])).join(' · ')}
+function cType(c){return c.sys==='bx'?bladeOf(c.p.bl).type:c.sys==='cx'?pType('mb',c.p.mb):pType('mt',c.p.mt)}
+const tTag=t=>t?`<em class="tt" style="background:${TCOL[t]}">${t}</em>`:'';
 function cIcon(c){return c.sys==='bx'?pImg('bl',c.p.bl):pImg('lc',c.p.lc)}
 function curCombo(){const p={};SYS[st.sys].forEach(k=>p[k]=st.sel[k]);const f=flags(st.sys,p);if(f.integ)p.r='';if(f.rb)p.b='';return{sys:st.sys,p}}
 function stack(c){const p=c.p;if(c.sys==='bx')return `<div class="lay">${pImg('bl',p.bl)}</div>`;
@@ -275,7 +279,7 @@ function closeSheet(){$('sheet').classList.add('hidden');shC=null}
 function renderSheet(){
  $('shMine').classList.toggle('on',st.shMine);
  const q=$('shQ').value.trim().toLowerCase();
- if(shC==='combo'){const L=st.combos.filter(c=>!q||cName(c).toLowerCase().includes(q));$('shList').innerHTML=L.length?L.map(c=>`<button class="row${ed&&ed.c[shSlot]===c.id?' sel':''}" data-pick="${c.id}"><span class="ic">${cIcon(c)}</span><span><b>${esc(cName(c))}</b><br><span class="sub">${esc(cSub(c))}</span></span></button>`).join(''):'<p class="cnt">Nessuna combo salvata.</p>';return}
+ if(shC==='combo'){const L=st.combos.filter(c=>!q||cName(c).toLowerCase().includes(q));$('shList').innerHTML=L.length?L.map(c=>`<button class="row${ed&&ed.c[shSlot]===c.id?' sel':''}" data-pick="${c.id}"><span class="ic">${cIcon(c)}</span><span><b>${esc(cName(c))} ${tTag(cType(c))}</b><br><span class="sub">${esc(cSub(c))}</span></span></button>`).join(''):'<p class="cnt">Nessuna combo salvata.</p>';return}
  const L=items(shC).filter(x=>(!st.shMine||owns(shC,x.k))&&(!q||x.q.includes(q)));
  $('shList').innerHTML=L.length?L.map(x=>`<button class="row${x.k===cur(shC)?' sel':''}" data-pick="${esc(x.k)}"><span class="ic">${x.i}</span><span><b>${esc(x.n)}</b><br><span class="sub">${x.t?`<span class="dot" style="background:${TCOL[x.t]}"></span>`:''}${esc(x.s)}</span></span>${owns(shC,x.k)?'<span class="own">Posseduto</span>':''}</button>`).join(''):`<p class="cnt">Nessuna parte trovata.${st.shMine?' Spegni "Solo pezzi che possiedo" per vederle tutte.':''}</p>`;
 }
@@ -285,7 +289,7 @@ function renderCat(){
  const q=$('catQ').value.trim().toLowerCase();
  const L=items(st.cat).filter(x=>(!st.catMine||owns(st.cat,x.k))&&(!q||x.q.includes(q)));
  $('catCnt').textContent=`${L.length} parti`;
- $('catGrid').innerHTML=L.map(x=>`<div class="card" data-use="${esc(x.k)}" role="button" tabindex="0" aria-label="Usa ${esc(x.n)} nella combo"><div class="pi">${x.i}</div>${x.t?`<span class="dot" style="background:${TCOL[x.t]}"></span>`:''}<b>${esc(x.n)}</b><div class="k">${KL[st.cat]}<span>${['r','b'].includes(st.cat)?' · '+esc(x.k):''}</span></div><button class="add${owns(st.cat,x.k)?' on':''}" data-own="${esc(x.k)}" aria-label="${owns(st.cat,x.k)?'Togli dai miei pezzi':'Aggiungi ai miei pezzi'}">${owns(st.cat,x.k)?'✓':'+'}</button></div>`).join('');
+ $('catGrid').innerHTML=L.map(x=>`<div class="card" data-use="${esc(x.k)}" role="button" tabindex="0" aria-label="Usa ${esc(x.n)} nella combo"><div class="pi">${x.i}</div>${x.t?`<span class="dot" style="background:${TCOL[x.t]}"></span>`:''}<b>${esc(x.n)}</b>${x.t?`<div class="ty" style="color:${TCOL[x.t]}">${x.t}</div>`:''}<div class="k">${KL[st.cat]}<span>${['r','b'].includes(st.cat)?' · '+esc(x.k):''}</span></div><button class="add${owns(st.cat,x.k)?' on':''}" data-own="${esc(x.k)}" aria-label="${owns(st.cat,x.k)?'Togli dai miei pezzi':'Aggiungi ai miei pezzi'}">${owns(st.cat,x.k)?'✓':'+'}</button></div>`).join('');
 }
 function setView(v){st.view=v;['combo','cat','deck'].forEach(x=>$({combo:'vCombo',cat:'vCat',deck:'vDeck'}[x]).classList.toggle('hidden',x!==v));$('title').innerHTML='BEYBLADE <b>X</b> · '+{combo:'COMBO',cat:'CATALOGO',deck:'DECK'}[v];document.querySelectorAll('.mi[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='cat')renderCat();else if(v==='deck')renderDecks();else{hero();renderCombos();renderMeta()}save();closeDrawer();scrollTo(0,0)}
 function openDrawer(){$('drawer').classList.add('open');$('scrim').classList.remove('hidden');$('burger').setAttribute('aria-expanded','true')}
@@ -297,12 +301,12 @@ const METAD={m:{lbl:'Ultimo mese',tot:73,rows:[['wizard','1-60','H',12,16],['sha
 function renderMeta(){const M=METADATA();document.querySelectorAll('#metaSeg button').forEach(x=>x.classList.toggle('on',x.dataset.m===(st.metaP||'y')));
  $('metaInfo').textContent=`Combo più presenti nei top cut dei tornei (${M.lbl.toLowerCase()}, ${M.tot} piazzamenti). Fonte: metabeys.com, dati al 12/12/2026. Tocca per caricarla.`;
  $('meta').innerHTML=M.rows.map(([bl,r,b,n,pc],i)=>{const c={sys:'bx',p:{bl,r,b}};const miss=[['bl',bl],['r',r],['b',b]].filter(([k,v])=>v&&!owns(k,v)).map(([k,v])=>pName(k,v));
- return `<div class="cr"><span class="rk">${i+1}</span><span class="ic">${pImg('bl',bl)}</span><span class="t" data-meta="${i}"><b>${esc(cName(c))}</b><span>${n} piazzamenti · ${miss.length?'Ti mancano: '+esc(miss.join(', ')):'<em class="ok">Hai tutti i pezzi</em>'}</span></span><span class="pc">${String(pc).replace('.',',')}%</span></div>`}).join('')}
+ return `<div class="cr"><span class="rk">${i+1}</span><span class="ic">${pImg('bl',bl)}</span><span class="t" data-meta="${i}"><b>${esc(cName(c))} ${tTag(cType(c))}</b><span>${n} piazzamenti · ${miss.length?'Ti mancano: '+esc(miss.join(', ')):'<em class="ok">Hai tutti i pezzi</em>'}</span></span><span class="pc">${String(pc).replace('.',',')}%</span></div>`}).join('')}
 const METADATA=()=>METAD[st.metaP||'y'];
 $('meta').onclick=e=>{const t=e.target.closest('[data-meta]');if(!t)return;const [bl,r,b]=METADATA().rows[+t.dataset.meta];st.sys='bx';st.sel.bl=bl;if(r)st.sel.r=r;st.sel.b=b;save();hero();scrollTo(0,0)};
 $('metaSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(b){st.metaP=b.dataset.m;save();renderMeta()}};
 function renderCombos(){
- $('combos').innerHTML=st.combos.length?st.combos.map(c=>`<div class="cr"><span class="ic">${cIcon(c)}</span><span class="t" data-load="${c.id}"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span><button class="del" data-delc="${c.id}" aria-label="Elimina combo">✕</button></div>`).join(''):'<p class="muted">Nessuna combo salvata. Componi un Bey e tocca "Salva combo".</p>';
+ $('combos').innerHTML=st.combos.length?st.combos.map(c=>`<div class="cr"><span class="ic">${cIcon(c)}</span><span class="t" data-load="${c.id}"><b>${esc(cName(c))} ${tTag(cType(c))}</b><span>${esc(cSub(c))}</span></span><button class="del" data-delc="${c.id}" aria-label="Elimina combo">✕</button></div>`).join(''):'<p class="muted">Nessuna combo salvata. Componi un Bey e tocca "Salva combo".</p>';
 }
 function needLogin(){if(window.BXuser)return false;const t=$('toast');t.textContent='Accedi con Google per salvare combo, deck e pezzi posseduti.';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3500);openDrawer();return true}
 $('saveCombo').onclick=()=>{if(needLogin())return;const c=curCombo();c.id=Date.now().toString(36);const key=JSON.stringify([c.sys,c.p]);if(!st.combos.some(x=>JSON.stringify([x.sys,x.p])===key))st.combos.push(c);save();renderCombos()};
@@ -315,9 +319,9 @@ function dupWarn(ids){const cs=ids.map(i=>st.combos.find(c=>c.id===i)).filter(Bo
  return w.length?'⚠ '+w.join(' · ')+' (nel 3on3 ogni pezzo può comparire una sola volta)':''}
 function renderDecks(){
  const live=st.decks.map(d=>({...d,cs:d.c.map(i=>st.combos.find(c=>c.id===i))}));
- $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m" data-exp="${d.id}"><span class="ic">${cIcon(c)}</span><span class="mt"><b>${esc(cName(c))}</b>${open.has(d.id)?'':`<span class="sub">${(t=>{const pl=t.miss.length?'+':'';return `A${t.a}${pl} D${t.d}${pl} S${t.s}${pl}${pl?' ⚠ incomplete':''}`})(cStats(c))}</span>`}</span></div>${open.has(d.id)?`<div class="dst">${statsHtml(c)}</div>`:''}`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<button class="exp" data-exp="${d.id}">${open.has(d.id)?'Nascondi statistiche ▴':'Mostra statistiche ▾'}</button><p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
+ $('decks').innerHTML=live.length?live.map(d=>`<div class="dk"><h4>${renaming===d.id?`<input class="search ren" data-ren="${d.id}" value="${esc(d.name)}" maxlength="40" aria-label="Nuovo nome del deck">`:`<span>${esc(d.name)}</span>`}<span><button class="del" data-rend="${d.id}" aria-label="Rinomina deck">✎</button><button class="del" data-deld="${d.id}" aria-label="Elimina deck">✕</button></span></h4>${d.cs.map((c,i)=>c?`<div class="m" data-exp="${d.id}"><span class="ic">${cIcon(c)}</span><span class="mt"><b>${esc(cName(c))} ${tTag(cType(c))}</b>${open.has(d.id)?'':`<span class="sub">${(t=>{const pl=t.miss.length?'+':'';return `A${t.a}${pl} D${t.d}${pl} S${t.s}${pl}${pl?' ⚠ incomplete':''}`})(cStats(c))}</span>`}</span></div>${open.has(d.id)?`<div class="dst">${statsHtml(c)}</div>`:''}`:`<div class="m muted">Combo ${i+1} eliminata</div>`).join('')}<button class="exp" data-exp="${d.id}">${open.has(d.id)?'Nascondi statistiche ▴':'Mostra statistiche ▾'}</button><p class="warn">${dupWarn(d.c.filter(Boolean))}</p><button class="btn ghost" data-editd="${d.id}" style="margin-top:6px;font-size:13px;padding:8px">Modifica</button></div>`).join(''):'<p class="muted">Nessun deck creato.</p>';
  $('deckEd').classList.toggle('hidden',!ed);$('newDeck').classList.toggle('hidden',!!ed);
- if(ed){$('dSlots').innerHTML=[0,1,2].map(i=>{const c=st.combos.find(x=>x.id===ed.c[i]);return `<button class="slot" data-dslot="${i}">${c?`<span class="ic">${cIcon(c)}</span><span class="t"><b>${esc(cName(c))}</b><span>${esc(cSub(c))}</span></span>`:`<span class="ic"></span><span class="t"><b>Bey ${i+1}</b><span>Vuoto, tocca per scegliere una combo</span></span>`}<span class="chev">›</span></button>`}).join('');
+ if(ed){$('dSlots').innerHTML=[0,1,2].map(i=>{const c=st.combos.find(x=>x.id===ed.c[i]);return `<button class="slot" data-dslot="${i}">${c?`<span class="ic">${cIcon(c)}</span><span class="t"><b>${esc(cName(c))} ${tTag(cType(c))}</b><span>${esc(cSub(c))}</span></span>`:`<span class="ic"></span><span class="t"><b>Bey ${i+1}</b><span>Vuoto, tocca per scegliere una combo</span></span>`}<span class="chev">›</span></button>`}).join('');
   $('dWarn').textContent=st.combos.length?dupWarn(ed.c.filter(Boolean)):'Prima salva almeno tre combo nella sezione Combo.';
   $('dSave').disabled=ed.c.filter(Boolean).length<3}
 }
